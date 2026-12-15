@@ -40,7 +40,18 @@ test('Every JavaScript file passes syntax checks and mesh data is complete',()=>
 });
 // Run the original rendering and interaction functions against a minimal DOM
 // fixture. Browser rendering and media decoding are separate manual checks.
-function fixture(){
+function fixture(touch=false){
+  // Validate every draw call, including extreme tilt, room changes and rotation.
+  const gradient={addColorStop(){}};
+  const fakeCanvas=new Proxy({},{get:(_,key)=>key==='createLinearGradient'||key==='createRadialGradient'?
+    ()=>gradient:(...args)=>{for(const arg of args)if(typeof arg==='number')assert.ok(Number.isFinite(arg),String(key));}});
+  class Image {
+    static covers=new Set();
+    constructor(){this.width=this.naturalWidth=this.height=this.naturalHeight=512;this.complete=true;}
+    set src(url){if(url.startsWith('covers/'))Image.covers.add(this);}
+    removeAttribute(name){if(name==='src')Image.covers.delete(this);}
+  }
+  
   const nodes=new Map();
   class Element {
     constructor(){this.children=[];this.hidden=false;this.dataset={};this.attributes={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classes=new Set();this.classList={add:(...a)=>a.forEach(v=>this.classes.add(v)),remove:(...a)=>a.forEach(v=>this.classes.delete(v)),contains:v=>this.classes.has(v),toggle:(v,on)=>{on??=!this.classes.has(v);if(on)this.classes.add(v);else this.classes.delete(v);return on;}};this.parts=new Map();this.paused=true;}
@@ -51,6 +62,7 @@ function fixture(){
     setAttribute(k,v){this.attributes[k]=String(v);}
     removeAttribute(k){delete this.attributes[k];delete this[k];}
     addEventListener(){}
+    getContext(){return fakeCanvas;}
     setPointerCapture(){}
     getBoundingClientRect(){return {left:10,top:400,width:150,height:150};}
     closest(){return null;}
@@ -63,10 +75,10 @@ function fixture(){
   }
   const get=k=>{if(!nodes.has(k))nodes.set(k,new Element());return nodes.get(k);};
   const doc={getElementById:get,createElement:()=>new Element(),body:new Element(),activeElement:new Element(),addEventListener(){},hasFocus:()=>true,querySelector:()=>null};
-  const context=vm.createContext({document:doc,window:{addEventListener(){}},innerWidth:1366,innerHeight:768,matchMedia:()=>({matches:false}),requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout:()=>1,clearTimeout(){},performance:{now:()=>1000},sculpture:()=>()=>{}});
-  for(const name of ['catalog.js','room.js','gallery.js','museum.js']) vm.runInContext(read(name),context,{filename:name});
+  const context=vm.createContext({Image,document:doc,window:{addEventListener(){}},innerWidth:1366,innerHeight:768,matchMedia:()=>({matches:false}),requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout:()=>1,clearTimeout(){},performance:{now:()=>1000},sculpture:()=>()=>{}});
+  for(const name of ['pocket.js','catalog.js','room.js','gallery.js','museum.js']) vm.runInContext(read(name),context,{filename:name});
   const run=code=>vm.runInContext(code,context);
-  run("enter({pointerType:'touch'}); setMode('relative')");
+  run(touch?"enter({pointerType:'touch'})":"enter({pointerType:'mouse'}); setMode('relative')");
   return run;
 }
 test('Museum builds the 20 corridor exhibits, five stands and individual lights',()=>{
@@ -130,7 +142,7 @@ test('Visiting Levels, lingering or clicking the sleeve edge does not start play
   assert.equal(r('active'),null);
 });
 test('Finger taps, drags and cancellation are distinct inputs',()=>{
-  const r=fixture();
+  const r=fixture(true);
   r(`setMode('touch');visit(22);aimUpdate();
     const touch=(id,x,y)=>({button:0,pointerType:'touch',pointerId:id,clientX:x,clientY:y,target:view,preventDefault(){}});
     view.onpointerdown(touch(7,683,384));view.onpointermove(touch(7,800,379));view.onpointerup(touch(7,683,384))`);
@@ -146,7 +158,7 @@ test('Finger taps, drags and cancellation are distinct inputs',()=>{
 });
 test('Two thumbs work independently at phone and tablet sizes',()=>{
   for(const [w,h] of [[390,844],[844,390],[820,1180],[1180,820]]){
-    const r=fixture();
+    const r=fixture(true);
     r(`innerWidth=${w};innerHeight=${h};resize();setMode('touch');
     const tp=(id,x,y)=>({pointerId:id,button:0,pointerType:'touch',clientX:x,clientY:y,target:view,preventDefault(){}});
     joy.onpointerdown(tp(3,85,420));
@@ -177,7 +189,7 @@ test('A mouse click or touch on the wall switch still opens the passage',()=>{
  assert.equal(r('opening'),true);
 });
 test('A direct tap on a visible play button is not swallowed by the center tap zone',()=>{
-  const r=fixture();
+  const r=fixture(true);
   r(`setMode('touch');visit(22);yaw=.085;aimUpdate();
     const action={closest:(selector)=>selector==='.sleeve'?findCover().cover:null};
     const t={button:0,pointerType:'touch',pointerId:8,clientX:661,clientY:384,
@@ -188,4 +200,60 @@ test('A direct tap on a visible play button is not swallowed by the center tap z
   r('view.onpointerup(t)');
   assert.equal(r('active'),22);
   assert.equal(r('music.paused'),false);
+});
+
+test('Mobile path avoids the desktop plane tree, bounds the canvas and handles every exhibit',()=>{
+  const r=fixture(true);
+  assert.equal(r('surfaces.length+gallery.children.length+annex.children.length'),0);
+  assert.equal(r('panels.length'),30);
+  assert.equal(r('switches.length'),2);
+  assert.equal(r('stands.length'),5);
+  assert.equal(r('!!animateStone'),false);
+  for(const [w,h] of [[390,844],[844,390],[1024,1366],[1366,1024]]){
+    r(`innerWidth=${w};innerHeight=${h};window.devicePixelRatio=3;resize();frame()`);
+    assert.ok(r("view.children[0].width*view.children[0].height<=850000"));
+    for(let i=0;i<25;i++){
+      r(`visit(${i});updateLights();floatArt(800);aimUpdate();mobile.paint(1000)`);
+      assert.equal(Number(r("aim.dataset.id")),i);
+      assert.equal(r('aim.hidden'),false);
+      assert.equal(r('active'),null);
+    }
+  }
+  r("leave()");
+  assert.equal(r("view.children[0].width"),1);
+  r("enter({pointerType:'touch'});frame()");
+  assert.equal(r('panels.length'),30);
+  assert.equal(r("view.children.length"),33);
+});
+test('Mobile chamber, door switches, and turning through narrow passages',()=>{
+  const r=fixture(true);
+  r("innerWidth=390;innerHeight=844;resize();x=-110;z=-270;yaw=-.451;pitch=.005;draw();updateLights();aimUpdate();mobile.paint(1000)");
+  assert.ok(r('doorFocus && !doorFocus.node.hidden'));
+  r("$('doorCue').onclick();for(let i=0;i<4;i++)updateChamber(1800+i*800)");
+  assert.equal(r('openWidth'),305);
+  r(`x=0;for(z of [4770,4041,4035,2336,598,250,-620,-902,-1000,-1470]){
+    for(yaw of [0,1.2,3.14,-2.3])for(pitch of [-1.1,0,1.1]){
+      draw();updateLights();floatArt(7000);aimUpdate();mobile.paint(7000)
+    }
+  }`);
+  r("x=100;z=-1230;yaw=Math.PI-Math.atan(277/303);pitch=0;draw();aimUpdate();mobile.paint(8000)");
+  assert.equal(r('doorFocus.side'),-1);
+  r("$('doorCue').onclick()");
+  assert.equal(r('opening'),false);
+});
+
+test('Mobile artwork cache stays bounded across a full tour and repeated exits',()=>{
+  const r=fixture(true);
+  for(let pass=0;pass<3;pass++){
+    r("enter({pointerType:'touch'});resize();frame()");
+    for(let i=0;i<25;i++){
+      r(`visit(${i});mobile.paint(1000+100*${i})`);
+      assert.ok(r("Image.covers.size>0&&Image.covers.size<=8"));
+      assert.equal(r('view.children.length'),33);
+      assert.equal(r('active'),null);
+    }
+    r('leave()');
+    assert.equal(r("Image.covers.size"),0);
+    assert.equal(r('view.children[0].width*view.children[0].height'),1);
+  }
 });

@@ -1,7 +1,8 @@
 // A dense field of individual particles follows overlapping, tapering wave fronts.
 (()=>{
 const el=document.querySelector('#ribbons'), moving=document.querySelector('#spark')
-let ctx,w,h,d,seed,stars=[]
+let ctx,w,h,d,seed,stars=[],paused=false,frame=0
+const animate=!pocketDevice && !matchMedia('(prefers-reduced-motion: reduce)').matches
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 const normal=()=> (rand()+rand()+rand()+rand()-2)*1.73
 function wave(x,v,b){
@@ -12,8 +13,14 @@ function wave(x,v,b){
  return y+v*(.035+.122*t)*Math.sin(6*t-.94*r+v*1.2+.55*b)
 }
 function paint(){
- seed=35493;w=innerWidth;h=innerHeight;d=Math.min(devicePixelRatio||1,2)
- for (let c of [el,moving]){c.width=Math.round(w*d);c.height=Math.round(h*d);c.getContext('2d').setTransform(d,0,0,d,0,0)}
+ if(paused)return
+ seed=35493;w=innerWidth;h=innerHeight;d=pocketDevice?screenScale(w,h,1.2):Math.min(devicePixelRatio||1,2)
+ for (let c of animate?[el,moving]:[el]){
+   c.width=Math.floor(w*d);c.height=Math.floor(h*d)
+   const surface=c.getContext('2d')
+   if(!surface)return
+   surface.setTransform(d,0,0,d,0,0)
+ }
  ctx=el.getContext('2d');stars=[]
  ctx.globalCompositeOperation='lighter'
  function bloom(x,y,size,a,rgb='255,170,76'){
@@ -21,7 +28,7 @@ function paint(){
  glow.addColorStop(0,'rgba('+rgb+','+a+')');glow.addColorStop(.18,'rgba('+rgb+','+a*.46+')');glow.addColorStop(1,'rgba('+rgb+',0)')
  ctx.fillStyle=glow;ctx.fillRect(x-size,y-size,size*2,size*2)
  }
- let scale=Math.min(1.5,Math.max(.75,w/1440)),density=w<700?.6:1
+ let scale=Math.min(1.5,Math.max(.75,w/1440)),density=pocketDevice?.28:w<700?.6:1
  let field=ctx.createRadialGradient(w*.5,h*.425,0,w*.5,h*.425,Math.min(h*.56,w*.48))
  field.addColorStop(0,'#100e0a');field.addColorStop(1,'#00000000');ctx.fillStyle=field;ctx.fillRect(0,0,w,h)
  const ink=['#ffe6b5','#da9750','#ffbf63','#ffd696','#fffae6']
@@ -60,7 +67,7 @@ function paint(){
 }
 let last=0
 function float(time){
- requestAnimationFrame(float)
+ frame=requestAnimationFrame(float)
  if(document.body.classList.contains('visiting')||document.hidden||time-last<40)return
  last=time
  const c=moving.getContext('2d')
@@ -72,6 +79,17 @@ function float(time){
  }
 }
 let tid;addEventListener('resize',()=>{clearTimeout(tid);tid=setTimeout(paint,140)})
-paint()
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(float)
+window.entranceArt=active=>{
+ if(active===!paused&&w)return
+ paused=!active
+ clearTimeout(tid);cancelAnimationFrame(frame)
+ if(!active){
+   el.width=el.height=moving.width=moving.height=1
+   ctx=null;stars=[]
+   return
+ }
+ paint()
+ if(animate)frame=requestAnimationFrame(float)
+}
+window.entranceArt(true)
 })()

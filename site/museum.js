@@ -6,6 +6,7 @@ const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
 let here=false, x=0,z=startZ,yaw=0,pitch=0,focal=850,look=null,stickX=0,stickY=0
 const gallery=document.createElement('div'),annex=document.createElement('div')
 world.append(gallery,annex)
+let mobile=null,built=false
 let surfaceGroup=gallery
 const surfaces=[]
 // Remove offscreen layers before the browser splits and sorts the transformed planes.
@@ -33,6 +34,7 @@ function clipSurfaces(){
 }
 // Skip a room entirely when the doorway is closed or outside the field of view.
 function updateVisibility(){
+ if(mobile)return
  const wide=Math.hypot(innerWidth,innerHeight)*.5/focal
  const toward=Math.cos(yaw)*Math.cos(pitch)
  const limit=wide/Math.hypot(1,wide)
@@ -63,13 +65,16 @@ function plane(cls,w,h,x,y,z,ry=0,rx=0,html=''){
 let poseChanged=false,lightsChanged=true,lastFloat=-Infinity
 function draw(){
  poseChanged=false
+ if(mobile){mobile.dirty=true;return}
  updateVisibility()
  $('camera').style.transform='translateZ('+focal+'px) rotateX('+pitch+'rad) rotateY('+yaw+'rad) translate3d('+(-x)+'px,0,'+(-z)+'px)'
 }
 function resize(){
  stopInput()
  focal=Math.min(innerWidth*.79,Math.max(innerHeight*.91,innerWidth*.54))
- view.style.perspective=focal+'px';draw()
+ if(mobile){if(here)mobile.resize()}
+ else view.style.perspective=focal+'px'
+ draw()
 }
 function reset(){
  stopInput();resetDoors();clearAim();walked=0;second=false;lightsChanged=true
@@ -172,7 +177,7 @@ function updateCue(){
 }
 // Sight changes the highlight only. Sound always starts from an explicit input.
 function aimUpdate(){
- if(mode==='free'||dialog.open||!document.hasFocus()){
+ if(mode==='free'||dialog.open||document.hidden||(mode!=='touch'&&!document.hasFocus())){
    if(doorFocus||aim||focused)clearAim()
    return
  }
@@ -234,18 +239,19 @@ function motion(){
 }
 function frame(){
  if(!here)return
- motion()
- const time=performance.now()
- if(!dialog.open){
-   if(poseChanged)draw()
-   if(lightsChanged){updateLights();lightsChanged=false}
-   if(mode!=='touch'||time-lastFloat>=32){
-     floatArt(time);lastFloat=time
-   }
-   aimUpdate()
- }
- updateChamber(time)
  loop=requestAnimationFrame(frame)
+ if(document.hidden||dialog.open)return
+ const time=performance.now()
+ if(mobile&&time-mobile.last<31)return
+ motion()
+ if(poseChanged)draw()
+ if(lightsChanged){updateLights();lightsChanged=false}
+ if(!mobile||time-lastFloat>=32){
+   floatArt(time);lastFloat=time
+ }
+ aimUpdate()
+ updateChamber(time)
+ if(mobile)mobile.paint(time)
 }
 // Independent pointer IDs let the visitor steer and turn at the same time.
 const joy=$('joystick')
@@ -256,7 +262,7 @@ function useTouch(){
  setMode('touch')
 }
 function directArt(target){
- return target.closest('.action')?.closest('.sleeve')||null
+ return target.closest('.pocket-play')||target.closest('.action')?.closest('.sleeve')||null
 }
 view.onpointerdown=e=>{
  if(!here||dialog.open||e.button!==0)return
@@ -372,14 +378,26 @@ window.addEventListener('resize',resize)
 let fade
 function enter(e){
  if(here)return
- here=true;if(!gallery.children.length){room();surfaceGroup=annex;buildChamber()}
+ const touch=e?.pointerType==='touch'||e?.pointerType==='pen'||pocketDevice||
+   (e?.pointerType!=='mouse'&&window.navigator?.maxTouchPoints>0)
+ if(!built){
+   if(touch){
+     window.entranceArt?.(false)
+     mobile=createPocket()
+   }
+   room()
+   if(!mobile){surfaceGroup=annex;buildChamber()}
+   built=true
+ }
+ here=true
+ if(mobile)window.entranceArt?.(false)
  $('hall').hidden=false;document.body.classList.add('visiting')
  resize();reset()
- if(e?.pointerType==='touch'||e?.pointerType==='pen'||matchMedia('(pointer:coarse)').matches||
-   (e?.pointerType!=='mouse'&&window.navigator?.maxTouchPoints>0))setMode('touch')
+ if(touch)setMode('touch')
  else capture()
  $('home').classList.add('away');$('home').inert=true
- fade=setTimeout(()=>$('home').hidden=true,700)
+ if(mobile)$('home').hidden=true
+ else fade=setTimeout(()=>{$('home').hidden=true;window.entranceArt?.(false)},700)
  last=performance.now()
  loop=requestAnimationFrame(frame)
 }
@@ -389,6 +407,8 @@ function leave(){
  $('hall').hidden=true;$('home').hidden=false;$('home').inert=false
  document.body.classList.remove('visiting')
  $('home').classList.remove('away')
+ mobile?.release()
+ window.entranceArt?.(true)
 }
 $('leave').onclick=leave;$('enter').onclick=enter
 if(!document.fullscreenEnabled)$('full').hidden=true
@@ -435,6 +455,7 @@ function refresh(){
  panels.forEach(el=>{
  const selected=active!==null&&+el.dataset.id===active
  el.classList.toggle('current',selected)
+ if(mobile)el.setAttribute('aria-label',(selected&&running?'Pause ':'Play ')+albums[+el.dataset.id].title)
  el.lastElementChild.innerHTML=icon(selected&&running?'pause':'play')
  })
  if(active===null)return
@@ -496,7 +517,7 @@ $('collection').onclick=()=>{
  const list=albums.map((a,i)=>{
    const section=i===0?'<h3>Gallery hallway</h3>':i===20?'<h3>Featured stands</h3>':''
    const where=i<20?(i%2?'Right':'Left')+' wall':i===22?'Center stand':'Exhibition stand'
-   return section+'<div class="row"><button data-visit="'+i+'"><img alt="" src="'+a.cover+'"><span>'+a.title+'<small>'+a.year+' · '+where+'</small></span></button><button aria-label="Play '+a.title+'" data-album="'+i+'">'+icon('play')+'</button></div>'
+   return section+'<div class="row"><button data-visit="'+i+'"><img alt="" loading="lazy" decoding="async" src="'+a.cover+'"><span>'+a.title+'<small>'+a.year+' · '+where+'</small></span></button><button aria-label="Play '+a.title+'" data-album="'+i+'">'+icon('play')+'</button></div>'
  }).join('')
  show('<h2>Collection</h2><p class="collection-copy">Choose a cover to visit its display or press play to listen here.</p>'+list)
 }
@@ -506,6 +527,11 @@ function tracklist(){
 }
 $('now').onclick=$('songs').onclick=tracklist
 $('dismiss').onclick=()=>dialog.close()
+dialog.onclose=()=>{
+ if(!dialog.open)$('panel').innerHTML=''
+ stopInput()
+ if(mobile)mobile.dirty=true
+}
 dialog.onclick=e=>{
  const b=e.target.closest('button')
  if(!b){
