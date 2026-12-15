@@ -1,0 +1,90 @@
+/* Central sliding wall */
+.door{overflow:hidden;background:linear-gradient(#0c0c0e,#151414 44%,#161515 75%,#0d0d0e);box-shadow:inset 0 -4px 3px #ffdf9f}
+.door .tribute{position:absolute;top:16px;width:750px;height:100%;background:radial-gradient(ellipse at center,#322e28,transparent 67%)}
+.door.left .tribute,.door-glow.left img{right:-100%}
+.door.right .tribute,.door-glow.right img{left:-100%}
+.door-glow{filter:blur(7px);overflow:hidden;opacity:.47}
+.door-glow img{width:256px;position:absolute;transform:scaleY(-1)}
+.door-edge{background:linear-gradient(90deg,#06141f,#373831,#1b1d1e)}
+.lintel{background:linear-gradient(0deg,#050910,#0b1115 55%,#141415);box-shadow:inset 0 -2px 1px #9aeaff72}
+.sill{background:linear-gradient(#0b2633,#05070c 48%,#636664 55%,#111)}
+.exit-wall{background:linear-gradient(90deg,#122c41,#0b1929)}
+.light-blue{background:#bdedfd;box-shadow:0 0 12px #39cbff,0 0 30px #39cbff69}
+/* The second room is illuminated in blue by a grid of frosted ceiling panels. */
+.blue-wall{background:radial-gradient(ellipse 30% 81% at 26% 48%,#79b7c59e,transparent),radial-gradient(ellipse 26% 62% at 76% 56%,#a0cbcb94,transparent),linear-gradient(90deg,#09283a 0%,#165066 22%,#397788 52%,#2c6174 81%,#154055);box-shadow:inset 0 28px 64px #000e16,inset 0 -18px 36px #02152654,inset 0 -5px 2px #102a35}
+.blue-wall.side{background:radial-gradient(ellipse 130% 74% at 50% 70%,#174e64,#0e364c 70%,#081e33);box-shadow:inset 0 19px 30px -18px #000e16,inset 0 -5px 3px #031325}
+/* The crossbars and the frosted panels share a surface, including their shadows. */
+.blue-roof{background:#040b17}
+.sky{background:
+ repeating-linear-gradient(90deg,#071023 0px 3.5px,#12446170 5px,transparent 20px,transparent 248px,#12446170 264px,#071023 265.5px 269px),
+ repeating-linear-gradient(0deg,#060d20 0px 5px,#1e485b88 6px,transparent 17px,transparent 207px,#1e485b88 216px,#060d20 218px 223.25px),
+ linear-gradient(#a4e3e6,#e1f3e4 20%,#b6e0de 52%,#d0eff0 78%,#b7e0dd);
+ box-shadow:inset 0 0 36px #99c8d696,0 0 56px #86edff4d}
+.corner{background:linear-gradient(90deg,#0016245c,#04223482,#0d293a5c);box-shadow:0 0 18px #071b2e5e}
+.cornice{background:linear-gradient(#060c17,#0c2232);box-shadow:0 9px 20px #01040d96}
+.rear-pipe{background:linear-gradient(#17394e,#091a29 82%);box-shadow:0 4px 4px #0213298f}
+.sag svg{width:100%;height:100%;stroke:#121622;stroke-width:1.9;overflow:visible}
+.switchbox{background:linear-gradient(90deg,#133440,#224552);border:2px solid #163443;box-shadow:2px 4px 3px #01182474;display:flex;justify-content:space-around;align-items:center}
+.switchbox b{background:#0b2432;height:15px;width:4px}
+.blue-floor{background:repeating-linear-gradient(0deg,transparent 0 185px,#010613 189px,#2040555b 191px),repeating-linear-gradient(90deg,transparent 0 299px,#020b1770 300px,#45627530 301px),radial-gradient(ellipse at 50% 20%,#172e43 0%,#091c32 39%,#051127 77%,#060f1d);box-shadow:inset 0 0 62px #020b18}
+.leads{position:absolute;inset:0;width:100%;height:100%}
+.blue-floor.speckle:after,.blue-wall.speckle:after{opacity:.055}
+.streak{background:radial-gradient(ellipse closest-side at 50% 26%,#ecd3ffb0,#afa4f048 39%,transparent 92%);filter:blur(8px)}
+.pool{background:radial-gradient(ellipse closest-side,#020513 0%,#00091bf2 45%,#01101e88 66%,transparent)}
+.bloom-blue{background:#030712;box-shadow:0 0 20px #000310,0 0 48px #030b18}
+.podium{background:linear-gradient(0deg,#050c1d 0%,#0a1a32 26%,#112442 35%,#101f3a 90%,#162c45);border-top:1px solid #38465b;box-shadow:inset 0 -10px 8px #04091cca}
+.podium.side{background:linear-gradient(#0b1c32,#031121)}
+.pedestal-top{background:linear-gradient(#57859c,#80b2be,#7fa5ba);box-shadow:inset 0 0 14px #dbedff}
+.glass,.glass-top{background:linear-gradient(112deg,#beedff0a 19%,#defbff14 38%,#e0fcff05 54%,#e7e5ff15 85%,#fdfdff05),linear-gradient(90deg,#ffd2fd16,transparent 14%,transparent 88%,#d9e9ff20);box-shadow:inset 0 0 14px #e8eaff61,inset 0 0 2px 1px #fff9ff7d;border:1px solid #eee8ff88}
+.glass.inside{background:linear-gradient(#a5dde408,#aeefff0e);box-shadow:inset 0 0 9px #ffebfa42;border-color:#f8e2ff4a}
+.glass-top{background:linear-gradient(80deg,#4c899981,#a5bdda36,#6d9ead83);box-shadow:inset 0 0 20px #72d7ec98}
+.glass.flank{box-shadow:inset 0 0 22px #cdd9fc58,inset 0 0 2px #fff}
+.rail{background:linear-gradient(#243f55,#061225 52%,#122942);box-shadow:0 1px 1px #081827}
+.strut{background:linear-gradient(90deg,#081323,#1f3c52,#071224)}
+.glass-edge{background:#d4ecff;box-shadow:0 0 6px #89ddff}
+.emit{background:repeating-linear-gradient(#fdf5ff 0 1.8px,#d2cdec75 2px 6px);box-shadow:0 0 2px 1px #f9f7fd91,0 0 10px 2px #ffdbfda1,0 0 19px 6px #ffccfc4d}
+.hardware{border:1px solid #02101d;background:#13273c;box-shadow:0 1px 3px #02061497}
+.sculpture canvas{display:block}
+.chamber #vignette{background:radial-gradient(ellipse,transparent 52%,#01071c36 94%,#01081c5c)}
+.chamber #guide,.chamber #swipe{display:none}
+.chamber:not(.free) header{opacity:0}
+.visiting header{transition:opacity .45s}
+.chamber header:hover,.chamber header:focus-within{opacity:1}
+/* Spectral light cones with one accent colour per artwork */
+.luminaire,.lamp-glow,.light-fan,.light-wash{--strength:0;transition:opacity .23s linear}
+.luminaire{border-radius:50%;background:radial-gradient(closest-side,#fffce8 26%,rgb(var(--tone)) 80%,transparent 86%);box-shadow:0 0 38px rgb(var(--tone) / .85);opacity:var(--strength)}
+.lamp-glow,.light-wash{background:radial-gradient(ellipse closest-side,rgb(var(--tone) / .67),rgb(var(--tone) / .22) 42%,transparent);opacity:var(--strength)}
+.light-fan{backface-visibility:visible;opacity:var(--strength);background:linear-gradient(to bottom,rgb(var(--tone) / .73),rgb(var(--tone) / .35) 37%,rgb(var(--tone) / .22) 64%,transparent 97%);mask:url(beam.svg) center / 100% 100% no-repeat}
+.sleeve.close .action,.sleeve.focused .action{opacity:.78}
+.sleeve .action{background:#0e0e14c7;pointer-events:none}
+.sleeve.aim .action{opacity:1;color:#fff;border-color:#ffe6aa;background:#231910b0;box-shadow:0 0 24px #ffe2a990}
+#reticle{position:absolute;pointer-events:none;left:50%;top:50%;width:6px;height:6px;transform:translate(-50%,-50%);border-radius:50%;background:white;box-shadow:0 0 3px 1px #080808a8}
+#reticle.over:after{content:"";position:absolute;inset:-6px;border:1px solid white;border-radius:50%;box-shadow:0 0 2px #0009}
+#view,#view .sleeve{cursor:none}
+.free #view{cursor:default}
+.free #view .sleeve{cursor:pointer}
+.free #reticle{display:none}
+#guide{transition:opacity .5s}
+.travelling #guide,.travelling #swipe{opacity:0}
+#guide .cross{width:6px;height:6px;border-radius:50%;background:#fff}
+#capture{display:none}
+.free #capture{display:inline-flex}
+@media(max-width:700px){.free #capture{font-size:12px}.free #capture svg{display:none}.free #full{display:none}.free nav{gap:9px}}
+@media(pointer:coarse){#reticle{width:5px;height:5px}.chamber header{opacity:.86!important}}
+#world>div:not(.plane){transform-style:preserve-3d;position:absolute;inset:0}
+#guide kbd{width:auto;min-width:22px}
+@media(pointer:fine){
+ .chamber:not(.free) #player{opacity:0;pointer-events:none}
+ #player{transition:opacity .45s}
+}
+.blue-floor.speckle:after{opacity:.034}
+.glass.face{background:linear-gradient(112deg,#c3d6f809 19%,#daf7ff13 38%,#e0fcff00 54%,#e7e5ff12 85%,#fdfdff05),linear-gradient(90deg,#ffd2fd29,transparent 14%,transparent 88%,#d9e9ff24)}
+.wall,.blue-wall,.blue-roof,.sky,.door,.lid,.floor,.blue-floor,.lines{will-change:transform;opacity:.999}
+.blue-wall.side,.side-pipe,.wall,.lines,.sky{backface-visibility:visible}
+.lines.backing,.lines.reveal{backface-visibility:hidden}
+.lines.reveal{box-shadow:inset 0 -4px 1px #c19e70,inset 0 0 29px #000}
+.exit-wall{backface-visibility:visible}
+.chamber #hall{background:linear-gradient(#060f1c 0%,#0c2b40 22%,#16445b 48%,#16445b 63%,#0a2035 85%)}
+.wall-base{background:linear-gradient(#18191b,#343436 49%,#232426 81%,#101010);box-shadow:inset 0 -9px #141311,inset 0 -12px #ffecca;backface-visibility:visible}
+.wall .bay:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse closest-side at 50% 44%,rgb(var(--tone) / .77),rgb(var(--tone) / .35) 58%,transparent);opacity:var(--strength,0);transition:opacity .18s}
+.sleeve.close{box-shadow:0 8px 25px #0009,0 0 0 3px #fff8db,0 0 65px 18px rgb(var(--tone) / calc(var(--strength) * .5))}

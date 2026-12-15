@@ -1,0 +1,4 @@
+# Only required to regenerate the already-included sculpture mesh.
+numpy>=1.26
+scipy>=1.11
+vtk>=9.3

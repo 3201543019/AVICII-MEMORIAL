@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="440" viewBox="0 0 300 440" preserveAspectRatio="none">
+<defs><filter id="blur" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="10"/></filter></defs>
+<path fill="#fff" d="M125 -10H175L305 442H-5Z" filter="url(#blur)"/>
+</svg>

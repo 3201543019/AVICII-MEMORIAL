@@ -1,0 +1,62 @@
+/* Dark stone, brushed brass, warm recessed strips. */
+.foyer-side,.arch-panel,.portal-wing,.portal-crown,.portal-rim,.brass-jamb,.seam{backface-visibility:visible}
+.foyer-side{background:linear-gradient(#151619,#0b0c0e 60%,#17181b)}
+.arch-panel{background:radial-gradient(ellipse 40% 84% at 50% 21%,#62574477,transparent),repeating-linear-gradient(90deg,#141416 0 5px,#252426 6px 7px,#090a0b 7.5px 12px);box-shadow:inset 0 -7px 1px #30271d,inset 0 -9px #eac183,inset 0 0 34px 14px #090908}
+.salon-panel{background:radial-gradient(ellipse 48% 90% at 50% 11%,#af8a5644,transparent),repeating-linear-gradient(90deg,#19191a 0 8px,#2a2928 9px,#111113 11px 13px);border-inline:3px solid #171618}
+.portal-wing{box-shadow:inset 0 0 42px #000,inset 0 -8px #a48960}
+.portal-crown{display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#111113,#2c2822 50%,#111113);box-shadow:inset 0 14px 16px #0007,inset 0 -14px 15px #0006}
+.portal-crown img{width:131px;margin-top:-4px;filter:drop-shadow(0 0 14px #ffc47394)}
+.portal-crown img[src="mark.svg"]{width:78px}
+.portal-rim,.brass-jamb{background:linear-gradient(90deg,#413227,#100e0d 20%,#685039 66%,#9a7348 88%,#1a1713)}
+.seam{background:linear-gradient(#000,#5f5543 12%,#0b0c0c 30% 70%,#5a5146 80%,#030303)}
+.portal-foot{background:radial-gradient(ellipse closest-side,#ffd48963,transparent);filter:blur(5px)}
+.medallion,.floor-inlay{border-radius:50%;border:1.5px solid #ebca915c;box-shadow:inset 0 0 0 5px #0003,inset 0 0 0 6px #fae2ba38,inset 0 0 50px #ffe6a713,0 0 28px #ffdeb80d;display:grid;place-items:center}
+.medallion{background:radial-gradient(#75644531,#1d1a177d)}
+.medallion img{width:53%;opacity:.68;filter:sepia(.46) drop-shadow(0 0 13px #ffbf7370)}
+.floor-inlay{opacity:.62}
+.floor.aisle{background:repeating-linear-gradient(90deg,transparent 0 145px,#0005 145.6px,#fff1 146px),repeating-linear-gradient(0deg,transparent 0 171px,#0004 171.5px,#fff1 172px),linear-gradient(90deg,#181819,#373534 17%,#19191b 37% 63%,#373534 83%,#181819);box-shadow:inset 28px 0 22px -22px #000a,inset -28px 0 22px -22px #000a}
+.lid.aisle{box-shadow:none;background:linear-gradient(90deg,#0009,transparent 35% 65%,#0009),repeating-linear-gradient(90deg,#0d0d0f 0 5px,#1c1c1d 6px 10px)}
+.gallery-bay{background:repeating-linear-gradient(90deg,transparent 0 170px,#0004 171px,#fff1 172px),linear-gradient(#17171a,#28282b 38%,#151516 96%);box-shadow:inset 0 -5px #0e0c0b,inset 0 -7px #ffe1b4,inset 0 0 22px #101011}
+.gallery-bay .bay:before{height:83%;top:27px}
+.ceiling-slot{background:linear-gradient(#020304,#343334 33%,#ffe0ae 40%,#fffbed 55%,#48423d 65%,#050505);box-shadow:0 0 32px #ffc7795c,0 0 9px #ffecc24c}
+.gallery-bay .sconce{top:1%;height:17px;width:39px}
+.plinth-light{background:#ffeed0;box-shadow:0 0 8px #ffca7c,0 0 20px #ffdc7a}
+.stand-title{font-size:12px;letter-spacing:.016em;gap:5px;padding:3px;text-wrap:balance}
+.stand-title.hero{font-size:17px}
+.stand-title small{font-size:8px}
+.stand-title.hero small{font-size:10px}
+.plaque{font-size:14px;letter-spacing:.03em}
+.sleeve{will-change:translate}
+.door{background:radial-gradient(ellipse 125% 84% at 0% 38%,#37322b66,transparent 66%),linear-gradient(108deg,#111112,#252527 52%,#161617 80%,#1a1b1d);box-shadow:inset 0 -7px 2px #151515,inset 0 -9px 3px #ffe5ad,inset 0 0 3px #c29761}
+.door.left{background:radial-gradient(ellipse 125% 84% at 100% 38%,#37322b66,transparent 66%),linear-gradient(-108deg,#111112,#252527 52%,#161617 80%,#1a1b1d)}
+.door .tribute{width:611px;top:0;height:354px;gap:16px;background:radial-gradient(ellipse closest-side,#cea0691e,transparent);font-size:14px;letter-spacing:.24em}
+.door .tribute img{width:186px}
+.door .tribute img.name{width:119px}
+.door:before{content:"";position:absolute;inset:28px 0px 27px 19px;border:1px solid #e8be7957;border-right:none;box-shadow:inset 14px 0 29px #9b75490e}
+.door.right:before{transform:scaleX(-1);inset:28px 19px 27px 0}
+.door.reverse{background:linear-gradient(90deg,#0b2639,#1e4658 50%,#13303e);box-shadow:inset 0 0 3px #75c8f288,inset 0 0 45px #061626}
+.door.reverse:before{inset:17px;border:1px solid #b0f2ff4a;box-shadow:none}
+.door-pad{--accent:#ffde99;--aura:#ffc96e7a;display:grid;place-items:center;background:linear-gradient(120deg,#252220,#100f10 68%,#242224);border:1px solid #f0c78360;border-radius:7px;box-shadow:0 5px 5px #0009,inset 0 0 6px #fbe1af36;pointer-events:none}
+.door-pad.blue-pad,.door-pad.lit{--accent:#b2f6ff;--aura:#88ddff7a;border-color:#9be5ec7a;background:linear-gradient(120deg,#21414f,#08131f 68%,#122435)}
+.door-pad button{pointer-events:auto;cursor:inherit;width:65px;height:65px;color:var(--accent);border-radius:50%;background:radial-gradient(#332e2860,#090908aa);border:2px solid var(--accent);box-shadow:0 0 20px var(--aura),0 0 5px var(--accent),inset 0 0 12px var(--aura);transition:all .2s ease}
+.door-pad.direct button,.free .door-pad button:hover{background:var(--accent);color:#101010;box-shadow:0 0 28px var(--accent),0 0 60px var(--aura)}
+.door-icon{width:26px;height:26px;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;gap:2px;padding:3px}
+.door-icon i{width:8px;height:100%;display:block;background:currentColor;transition:width .4s}
+.lit .door-icon{justify-content:space-between}
+.lit .door-icon i{width:3px}
+#doorCue{position:absolute;top:calc(50% + 29px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#0c0c0ef0;color:#fff6e8;border:1px solid #e6c696a8;font-size:15px;line-height:1;padding:9px 16px;border-radius:25px;box-shadow:0 3px 19px #0007;pointer-events:none}
+#doorCue svg{width:16px;height:17px}
+#reticle.switching:after{content:"";position:absolute;inset:-9px;border:1.5px solid #fff;box-shadow:0 0 4px #0008;border-radius:50%}
+.free .door-pad button{cursor:pointer}
+.free-prompt{display:none;position:absolute;top:110%;left:50%;transform:translateX(-50%);background:#080809dd;border:1px solid #d6b889;border-radius:15px;padding:4px 12px;font-size:14px}
+.free .door-pad button:hover+.free-prompt{display:block}
+#panel h3{font-size:14px;font-weight:500;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin:27px 0 13px}
+#panel .row button{font-size:16px}
+#panel .row small{font-size:13px}
+#panel .collection-copy{line-height:1.45;font-size:16px}
+@media(max-width:500px){#panel .row button{font-size:14px;gap:9px}#panel .row small{font-size:12px}.row img{width:44px;height:44px}.row button[data-album]{flex:none}}
+
+.gallery-bay ~ .shadow{opacity:.65;filter:blur(3px)}
+.door .tribute{height:254px;gap:11px;font-size:13px}
+.door .tribute img{width:170px}
+.door .tribute img.name{width:113px}
