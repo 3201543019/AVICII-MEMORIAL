@@ -1,4 +1,4 @@
-# Avicii Memorial Museum · 2.2.2
+# Avicii Memorial Museum · 2.2.5
 
 An unofficial, first-person tribute to Tim Bergling (1989–2018). The original artwork, all 25 displays and the Apple Music catalogue remain in place. The main experience now runs in one Three.js / WebGL 2 scene on desktop, phone and tablet. No CDN, hosted SDK, account or backend is required to render the museum.
 
@@ -6,7 +6,7 @@ An unofficial, first-person tribute to Tim Bergling (1989–2018). The original 
 
 当前版本基于 [3201543019/AVICII-MEMORIAL · bbd2ccd](https://github.com/3201543019/AVICII-MEMORIAL/tree/bbd2ccdf3e787abda0fedd7b614570dbf4d42f67)。[下载修改前的原版](https://github.com/3201543019/AVICII-MEMORIAL/archive/bbd2ccdf3e787abda0fedd7b614570dbf4d42f67.zip)。
 
-1. GitHub 上若仍是最初的 bbd2ccd 版，解压后使用 **Update 2.2.2 增量包**；另建仓库或需要完整备份时用 **Museum 2.2.2 完整包**。选一个，不要把两个压缩包一起上传。
+1. GitHub 上若仍是最初的 bbd2ccd 版，解压后使用 **Update 2.2.5 增量包**；另建仓库或需要完整备份时用 **Museum 2.2.5 完整包**。选一个，不要把两个压缩包一起上传。
 2. 先解压。最稳妥的方式是将解压后的内容直接覆盖本地克隆仓库的根目录，然后提交到 `main`。不要删除未变动的文件。若用 GitHub 网页操作，在仓库根目录选择 **Add file → Upload files**，将解压后目录**里面的文件和文件夹**一起拖入，保留目录结构。不要上传 ZIP、套一层文件夹，或把 `site/` 里的内容直接放到仓库根目录。增量包无需替换原有的 `.github/workflows/pages.yml`。
 3. **Settings → Pages → Build and deployment → Source** 应为 **GitHub Actions**。原有部署流程会在提交后执行 `npm ci`、测试、重建 `dist/` 并发布。到 **Actions → Deploy museum to GitHub Pages** 查看结果。若当前设置已是 GitHub Actions，无需另行发布。
 4. 打开 [项目主页](https://3201543019.github.io/AVICII-MEMORIAL/) 并刷新缓存。入馆后顶部有设置按钮，可切换 Graphics 和 Look sensitivity。
@@ -22,6 +22,14 @@ An unofficial, first-person tribute to Tim Bergling (1989–2018). The original 
 - **Shortcuts**: C collection, G settings, P track list while listening, M sound, F fullscreen where supported. Press E or click the illuminated wall switch behind the five stands to open the hidden room. There is a second switch inside. The sliding leaves stop short of the visitor.
 - **Graphics**: Auto starts at Medium on touch devices or High on desktop. It adjusts pixel density, then changes tiers if sustained frame times warrant it. Low omits the mirrored render pass, uses a simpler light treatment and keeps the smaller sculpture mesh. Medium and High use a reduced-size reflection pass and can load the original detailed sculpture. Look sensitivity and quality persist in local storage where available. Reduced-motion preferences stop the floating artwork and sculpture animation.
 - **Compatibility**: use the link in Settings or on the WebGL error notice. `fallback.html?mobile=1` retains the original lightweight Canvas route. The old renderer does not boot alongside WebGL. No music is bundled. Apple preview URLs can change, expire or be unavailable on a network, in a region or on a codec-limited device. Select the current track for its Apple Music link if a preview fails.
+
+## New in 2.2.5
+
+- **默认开声音**：第一次访问显示 Sound on，点击 Enter Museum 后才会启动馆内轻声环境音，不会自动播放 Avicii 曲目。主展馆和兼容模式一致。你可以随时关闭声音；浏览器会在本地记住选择。关闭或切换曲目不会擅自改动静音。
+
+## New in 2.2.4
+
+- **铭牌版式和纪念文更新**：蓝房铭牌、Collection 阅读入口和兼容版独立阅读页都使用同样的深色面板、居中层级和细分隔线。正文按参考图顺序呈现七条留言和图中的署名，不再显示先前的两段个人文字。小屏可在弹窗内滚动，关闭按钮保持可见，再次打开回到顶部，阅读不打断音乐。
 
 ## New in 2.2.2
 
@@ -58,6 +66,11 @@ node tests/concert-browser.cjs desktop
 node tests/concert-browser.cjs mobile
 node tests/walk-browser.cjs desktop
 node tests/walk-browser.cjs mobile
+node tests/dedication-browser.cjs desktop
+node tests/dedication-browser.cjs mobile
+node tests/sound-browser.cjs desktop
+node tests/sound-browser.cjs mobile
+node tests/sound-browser.cjs fallback
 ```
 
 The browser suite launches the preview on loopback ports 4455/4456 and substitutes a silent WAV for remote audio to isolate player behavior. Tests use the `?test` URL flag to access local-only scene pose and statistics from the browser console. For a live frame-time overlay, append `?stats` to the normal URL. See [TEST-REPORT.md](TEST-REPORT.md) for observed results and limitations.

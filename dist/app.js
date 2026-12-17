@@ -153,6 +153,8 @@ function fail(err){
 async function enter(e){
  if(here||busy)return;
  here=busy=true;lost=false;pose=newPose();walked=0;focus=null;
+ // Unlock the ambient bed before the asynchronous import leaves this action.
+ audio.inside(true);
  const touch=e.pointerType==='touch'||e.pointerType==='pen'||pocketDevice;
  setMode(touch?'touch':'free');$('hall').hidden=false;
  document.body.classList.add('visiting');$('home').hidden=true;window.entranceArt(false);
@@ -167,7 +169,7 @@ async function enter(e){
  }catch(err){fail(err)}
 }
 function leave(){
- here=false;busy=lost=false;cancelAnimationFrame(animation);
+ here=false;busy=lost=false;cancelAnimationFrame(animation);audio.inside(false);
  unlock();stopMusic();notice('');document.body.classList.remove('visiting','travelling','touch','free');
  $('hall').hidden=true;$('home').hidden=false;
  if(engine){
@@ -214,32 +216,8 @@ document.onfullscreenchange=()=>{
  $('full').innerHTML=icon(document.fullscreenElement?'contract':'expand')
  $('full').setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Enter fullscreen')
 }
-let sound=false,context,volume,active=null,track=0,failed=false
-// Slow, quiet harmonics for the entrance. The bed fades before a preview starts.
-function ambience(on){
- if(on&&!context&&window.AudioContext){
- context=new AudioContext()
- volume=context.createGain();volume.gain.value=0;volume.connect(context.destination)
- ;[110,164.81,220.3,277.18,329.63,493.88].forEach((hz,i)=>{
- const osc=context.createOscillator(),g=context.createGain(),mod=context.createOscillator(),depth=context.createGain()
- osc.frequency.value=hz;mod.frequency.value=.053+i*.014;depth.gain.value=.018
- mod.connect(depth).connect(g.gain);g.gain.value=.03;osc.connect(g).connect(volume)
- mod.start();osc.start()
- })
- }
- if(volume){
- if(on)context.resume()
- volume.gain.setTargetAtTime(on?.58:0,context.currentTime,on?.7:.085)
- }
-}
-function setSound(enabled){
- sound=enabled;music.muted=!sound
- $('sound').classList.toggle('on',sound)
- $('soundtext').textContent=sound?'Sound on':'Sound off'
- $('sound').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on')
- ambience(sound&&active===null)
-}
-$('sound').onclick=()=>setSound(!sound)
+let active=null,track=0,failed=false
+const audio=window.createMuseumAudio(music,$('sound'),$('soundtext'))
 function song(){return albums[active].songs[track]}
 function refresh(){
  updateCue()
@@ -253,7 +231,7 @@ function resume(){
  if(active!==null&&!pendingPreview&&!confirmedPreview){
   const url=song().url;pendingPreview={i:active,j:track,url,show:cueFor(url)};
  }
- setSound(true)
+ audio.preview(true)
  failed=false
  const request=pendingPreview;
  music.play().catch(err=>{
@@ -289,7 +267,7 @@ function advance(delta){
 function stopMusic(){
  pendingPreview=confirmedPreview=null;previewRunning=false;active=null;music.pause();music.removeAttribute('src');music.load()
  $('player').hidden=true;$('guide').hidden=false;$('swipe').hidden=false
- document.body.classList.remove('listening');refresh();setSound(false)
+ document.body.classList.remove('listening');refresh();audio.preview(false)
 }
 function progress(){
  const n=music.duration?music.currentTime/music.duration*1000:0
@@ -317,9 +295,14 @@ $('stop').onclick=stopMusic
 let dedicationFrom=null;
 function show(content,section=''){
  unlock()
- keys.clear();$('panel').innerHTML=content
+ keys.clear();const panel=$('panel');panel.innerHTML=content;
+ if(section==='tribute'){
+  panel.tabIndex=0;panel.setAttribute('role','region');panel.setAttribute('aria-label','Memorial tributes');
+ }else{
+  panel.removeAttribute('tabindex');panel.removeAttribute('role');panel.removeAttribute('aria-label');
+ }
  dialog.dataset.view=section;dialog.removeAttribute('aria-labelledby');
- if(section==='dedication'){dialog.setAttribute('aria-labelledby','dedication-title');dialog.removeAttribute('aria-label')}
+ if(section==='dedication'||section==='tribute'){dialog.setAttribute('aria-labelledby','dedication-title');dialog.removeAttribute('aria-label')}
  else dialog.setAttribute('aria-label',$('panel').querySelector('h2')?.textContent||'Museum');
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0
@@ -334,7 +317,7 @@ function readMemory(){
 }
 function readDedication(from){
  dedicationFrom=from;
- show(article(),'dedication');
+ show(article(),'tribute');$('panel').scrollTop=0;
  // Touch activation can hand focus back to the dialog after the pointer task.
  const title=$('dedication-title');
  title.focus({preventScroll:true});

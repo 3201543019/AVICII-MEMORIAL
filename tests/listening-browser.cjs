@@ -107,14 +107,14 @@ function silentFixture(){
  await page.waitForFunction(()=>museumTest.focus?.kind==='plaque');
  const initial=await page.evaluate(()=>({p:{...museumTest.pose},src:document.querySelector('#music').currentSrc}));
  await aimClick();
- await page.locator('#dialog[data-view="dedication"]').waitFor({state:'visible'});
+ await page.locator('#dialog[data-view="tribute"]').waitFor({state:'visible'});
  await page.waitForFunction(touch=>{
-  const a=document.activeElement;
-  return a.id==='dedication-title'||(touch&&a.id==='dialog'&&a.getAttribute('aria-labelledby')==='dedication-title');
+  const a=document.activeElement,d=document.getElementById('dialog');
+  return a.id==='dedication-title'||(touch&&d.open&&d.contains(a)&&d.getAttribute('aria-labelledby')==='dedication-title');
  },mobile);
  assert.equal(await page.locator('#dedication-title').textContent(),'In Memory of Tim Bergling');
- assert.ok((await page.locator('.memorial-note').textContent()).includes('He was, and always will be, my number one.'));
- assert.ok((await page.locator('.memorial-note').textContent()).includes('feels what I felt when I was growing up.'));
+ assert.ok((await page.locator('.tribute-note').textContent()).includes('Thank you for inspiring me and millions others.'));
+ assert.ok((await page.locator('.tribute-note').textContent()).includes('Maybe that’s the closest thing we have to immortality.'));
  // The page stays focused even if the visitor tries to continue moving beneath it.
  await page.keyboard.down('w');await page.waitForTimeout(300);await page.keyboard.up('w');
  assert.deepEqual(await page.evaluate(()=>({...museumTest.pose})),initial.p);

@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {DOOR,CASE,exhibits,allowed,move,newPose,slide,START,FRONT,bypassBand} from '../site/layout.js';
 import {LEVEL_ROWS,MEMORY_KEY,levelRow,listenHistory} from '../site/listen.js';
-import {TITLE,TEXT,article} from '../site/dedication.js';
+import {TITLE,QUOTES,article} from '../site/dedication.js';
 import {GALLERY_LIGHT,SHOWS,beam,showByPreview,insideHall} from '../site/show-cues.js';
 const site=new URL('../site/',import.meta.url),read=p=>readFileSync(new URL(p,site),'utf8');
 const s=read('catalog.js'),albums=JSON.parse(s.slice(s.indexOf('[')));
@@ -117,13 +117,22 @@ test('Each concert cue uses a distinct palette and continuous restrained movemen
   }
  }
 });
-test('The exact dedication text is available to WebGL and fallback visitors',()=>{
+test('All seven memorial quotations and attributions are exact, ordered and mirrored in fallback',()=>{
  assert.equal(TITLE,'In Memory of Tim Bergling');
- for(const p of [TITLE,...TEXT]){
-  assert.ok(article().includes(p));
-  assert.ok(read('dedication.html').includes(p));
+ assert.deepEqual(QUOTES.map(([,person])=>person),[
+  'Martin Garrix','David Guetta','Zedd','Hardwell','The Chainsmokers','Alesso','Skrillex'
+ ]);
+ const modal=article(),page=read('dedication.html');
+ let previous=0;
+ for(const [words,person] of QUOTES){
+  const q=modal.indexOf('<blockquote><p>“'+words+'”</p></blockquote>');
+  const by=modal.indexOf('— </span>'+person+'</figcaption>');
+  assert.ok(q>previous&&by>q);previous=by;
  }
- assert.match(article(),/id="dedication-title" tabindex="-1"/);
+ assert.match(modal,/id="dedication-title" tabindex="-1"/);
+ assert.ok(page.includes(article('h1')));
+ assert.match(modal,/The music lives on[.]/u);
+ assert.doesNotMatch(modal+page,/I grew up|the same magic/u);
 });
 
 test('The central walkways open on both sides of the Levels stand without a wall squeeze',()=>{
@@ -144,4 +153,25 @@ test('The central walkways open on both sides of the Levels stand without a wall
  const central={x:0,z:5};move(central,0,-12,0);
  assert.ok(central.z>.32&&central.z<.43,'The central pedestal is still tangible');
  assert.ok(Math.abs(LEVEL_ROWS[3]-(exhibits[22].z-.34))<1e-8,'Gold sweep stays aligned with the revised centre display');
+});
+
+test('Sound defaults on, stores only deliberate mute changes and never requests music on its own',async()=>{
+ const {runInNewContext}=await import('node:vm');
+ const btn={classList:{toggle(){}},setAttribute(){},addEventListener(type,fn){assert.equal(type,'click');this.toggle=fn}};
+ let value,created=0;
+ class FakeNative {
+  constructor(){created++;this.state='running';this.destination={};this.currentTime=0}
+  createGain(){return {gain:{value:0,setTargetAtTime(){}},connect(){return this}}}
+  createOscillator(){return {frequency:{value:0},connect(){return this},start(){}}}
+ }
+ const window={AudioContext:FakeNative,localStorage:{getItem:key=>{assert.equal(key,'museum:sound');return value},setItem:(k,v)=>{assert.equal(k,'museum:sound');value=v}}};
+ runInNewContext(read('sound.js'),{window,setTimeout:()=>0,clearTimeout:()=>{}});
+ const media={muted:false,play(){throw Error('A setting must not start a preview')}},label={};
+ const audio=window.createMuseumAudio(media,btn,label);
+ assert.equal(label.textContent,'Sound on');assert.equal(media.muted,false);assert.equal(created,0);
+ audio.inside(true);assert.equal(created,1);assert.equal(value,undefined);
+ btn.toggle();assert.equal(media.muted,true);assert.equal(value,'off');
+ audio.preview(true);audio.preview(false);audio.inside(false);assert.equal(media.muted,true);assert.equal(value,'off');
+ const other=window.createMuseumAudio(media,btn,label);other.inside(true);
+ assert.equal(created,1);assert.equal(label.textContent,'Sound off');
 });

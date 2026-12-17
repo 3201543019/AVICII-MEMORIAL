@@ -1,6 +1,6 @@
 {
   "name": "avicii-memorial-museum",
-  "version": "2.2.2",
+  "version": "2.2.5",
   "private": true,
   "description": "A standalone first-person virtual memorial gallery for Tim Bergling.",
   "type": "module",

@@ -389,7 +389,7 @@ function enter(e){
    if(!mobile){surfaceGroup=annex;buildChamber()}
    built=true
  }
- here=true
+ here=true;audio.inside(true)
  if(mobile)window.entranceArt?.(false)
  $('hall').hidden=false;document.body.classList.add('visiting')
  resize();reset()
@@ -403,7 +403,7 @@ function enter(e){
 }
 function leave(){
  unlock();clearAim();document.body.classList.remove("chamber","travelling","free")
- clearTimeout(fade);cancelAnimationFrame(loop);here=false;keys.clear();stopMusic()
+ clearTimeout(fade);cancelAnimationFrame(loop);here=false;audio.inside(false);keys.clear();stopMusic()
  $('hall').hidden=true;$('home').hidden=false;$('home').inert=false
  document.body.classList.remove('visiting')
  $('home').classList.remove('away')
@@ -420,32 +420,8 @@ document.onfullscreenchange=()=>{
  $('full').innerHTML=icon(document.fullscreenElement?'contract':'expand')
  $('full').setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Enter fullscreen')
 }
-let sound=false,context,volume,active=null,track=0,failed=false
-// Slow, quiet harmonics for the entrance. The bed fades before a preview starts.
-function ambience(on){
- if(on&&!context&&window.AudioContext){
- context=new AudioContext()
- volume=context.createGain();volume.gain.value=0;volume.connect(context.destination)
- ;[110,164.81,220.3,277.18,329.63,493.88].forEach((hz,i)=>{
- const osc=context.createOscillator(),g=context.createGain(),mod=context.createOscillator(),depth=context.createGain()
- osc.frequency.value=hz;mod.frequency.value=.053+i*.014;depth.gain.value=.018
- mod.connect(depth).connect(g.gain);g.gain.value=.03;osc.connect(g).connect(volume)
- mod.start();osc.start()
- })
- }
- if(volume){
- if(on)context.resume()
- volume.gain.setTargetAtTime(on?.58:0,context.currentTime,on?.7:.085)
- }
-}
-function setSound(enabled){
- sound=enabled;music.muted=!sound
- $('sound').classList.toggle('on',sound)
- $('soundtext').textContent=sound?'Sound on':'Sound off'
- $('sound').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on')
- ambience(sound&&active===null)
-}
-$('sound').onclick=()=>setSound(!sound)
+let active=null,track=0,failed=false
+const audio=window.createMuseumAudio(music,$('sound'),$('soundtext'))
 function song(){return albums[active].songs[track]}
 function refresh(){
  updateCue()
@@ -462,7 +438,7 @@ function refresh(){
  $('now').querySelector('small').textContent=failed?'Unavailable · View details':albums[active].title+' · Preview'
 }
 function resume(){
- setSound(true)
+ audio.preview(true)
  failed=false
  music.play().catch(err=>{
  if(err.name!=='AbortError'&&active!==null){failed=true;refresh()}
@@ -495,7 +471,7 @@ function advance(delta){
 function stopMusic(){
  active=null;music.pause();music.removeAttribute('src');music.load()
  $('player').hidden=true;$('guide').hidden=false;$('swipe').hidden=false
- document.body.classList.remove('listening');refresh();setSound(false)
+ document.body.classList.remove('listening');refresh();audio.preview(false)
 }
 function progress(){
  const n=music.duration?music.currentTime/music.duration*1000:0

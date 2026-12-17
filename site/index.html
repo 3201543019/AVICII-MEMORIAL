@@ -30,7 +30,7 @@
 <button id="capture" class="inside">Resume</button>
 <button id="collection" class="inside"><svg><use href="#grid"/></svg>Collection</button>
 <button class="inside" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h4m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button>
-<button id="sound" aria-label="Turn sound on"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="soundtext">Sound off</span></button>
+<button id="sound" class="on" aria-pressed="true" aria-label="Turn sound off"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="soundtext">Sound on</span></button>
 <button id="full" aria-label="Enter fullscreen"><svg><use href="#expand"/></svg></button>
 </nav>
 </header>
@@ -76,6 +76,7 @@
 </section>
 <dialog id="dialog"><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button><div id="panel"></div></dialog>
 <audio preload="none" id="music"></audio>
+<script src="./sound.js"></script>
 <script src="./welcome.js"></script><script src="./dust.js"></script>
 <script src="./catalog.js"></script><script type="module" src="./app.js"></script>
 </body></html>

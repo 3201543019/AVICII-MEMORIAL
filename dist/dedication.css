@@ -14,6 +14,59 @@
 #reticle.reading:after{border-color:#a5d8f2;box-shadow:0 0 10px #95d2ed}
 .dedication-entry{border:1px solid #fff3;padding:11px 15px;border-radius:15px;margin:14px auto 24px;display:block;color:#e2f6ff}
 #home .dedication-link{display:inline-block;margin:16px auto;color:#b7d8ea;text-underline-offset:4px;font:500 13px/1.4 system-ui,sans-serif}
-body.dedication-page{min-height:100dvh;margin:0;box-sizing:border-box;padding:25px;display:grid;place-items:center;background:#090f15}
-.dedication-page main{max-width:470px;padding:clamp(22px,6vw,42px);background:#15202a;border:1px solid #7db2c94d;border-radius:19px}
-.dedication-page a{display:inline-block;margin-top:22px;color:#b9e0f6;text-underline-offset:4px;font:500 15px/1.45 system-ui,sans-serif}
+.tribute-note{
+ color:#f7f7f7;text-align:center;user-select:text;font-family:system-ui,-apple-system,"Segoe UI",sans-serif
+}
+.tribute-heading{padding:0 32px clamp(15px,3vh,23px)}
+.tribute-note .tribute-kicker{
+ margin:0;color:#d7d7d7;font:500 clamp(10px,2.7vw,12px)/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase
+}
+#panel .tribute-note .tribute-kicker{padding:0}
+.tribute-kicker:focus{outline:none}
+.tribute-note .tribute-artist,#panel .tribute-note .tribute-artist{
+ margin:9px 0 5px;color:#fafafa;font:750 clamp(24px,6vw,34px)/1.12 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase
+}
+.tribute-note .tribute-years,#panel .tribute-note .tribute-years{
+ margin:0;color:#d7d7d7;font:400 12px/1.5 system-ui,sans-serif;letter-spacing:.05em
+}
+.tribute-text{border-block:1px solid #3a3a3a}
+.tribute-quote{margin:0;padding:clamp(14px,2.9vw,21px) clamp(4px,2.6vw,25px)}
+.tribute-quote + .tribute-quote{border-top:1px solid #3a3a3a}
+.tribute-quote blockquote{margin:0}
+.tribute-quote blockquote p,#panel .tribute-quote blockquote p{
+ margin:0;color:#f4f4f4;font:400 clamp(14px,3.55vw,16px)/1.52 system-ui,sans-serif;text-wrap:pretty
+}
+.tribute-quote figcaption{
+ margin:9px 0 0;color:#dadada;font:400 12px/1.3 system-ui,sans-serif
+}
+.tribute-footer{padding:clamp(14px,3vh,22px) 0 0}
+.tribute-footer img{display:block;margin:0 auto 10px}
+.tribute-footer p,#panel .tribute-footer p{
+ margin:0;color:#dddddd;font:500 10px/1.45 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase
+}
+#dialog[data-view="tribute"]{
+ width:min(620px,calc(100% - 28px));max-height:min(86vh,720px);max-height:min(86dvh,720px);
+ margin:auto;padding:0;overflow:hidden;box-sizing:border-box;
+ background:#111;border:1px solid #444;border-radius:14px;color:#f7f7f7
+}
+#dialog[data-view="tribute"] #panel{
+ max-height:min(calc(86vh - 2px),718px);max-height:min(calc(86dvh - 2px),718px);
+ box-sizing:border-box;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#606060 transparent;touch-action:pan-y;
+ padding:clamp(17px,4.1vw,27px) clamp(14px,3.15vw,23px)
+}
+#dialog[data-view="tribute"] #dismiss{
+ top:4px;right:4px;z-index:2;width:44px;height:44px;color:#eee;background:#171717
+}
+#dialog[data-view="tribute"] #panel:focus-visible{outline:1px solid #777;outline-offset:-2px}
+#dialog[data-view="tribute"] #dismiss:hover{background:#252525}
+#dialog[data-view="tribute"] #dismiss:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+body.dedication-page{min-height:100vh;min-height:100dvh;margin:0;box-sizing:border-box;padding:14px;display:grid;place-items:center;background:#0a0a0a}
+.dedication-page main{
+ box-sizing:border-box;width:min(620px,100%);padding:clamp(17px,4.1vw,27px) clamp(14px,3.15vw,23px);
+ background:#111;border:1px solid #444;border-radius:14px
+}
+.dedication-page a{
+ display:block;width:fit-content;min-height:44px;box-sizing:border-box;padding:12px 7px;
+ margin:10px auto 0;color:#ddd;text-align:center;text-underline-offset:4px;font:500 13px/1.45 system-ui,sans-serif
+}
+.dedication-page a:focus-visible{outline:2px solid #fff;outline-offset:1px}

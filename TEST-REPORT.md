@@ -1,4 +1,16 @@
-# Verification · Avicii Memorial Museum 2.2.2
+# Verification · Avicii Memorial Museum 2.2.5
+
+## 2.2.5 default sound and mute preference
+
+The normal and compatibility routes share one volume controller. The default UI displays Sound on, but loading either page does not create a Web Audio context, request a song, or start ambient sound. A click or touch on Enter Museum starts the existing synthesized ambience. Explicitly playing a preview fades the ambience; closing that preview restores ambience when Sound on is selected. The master Sound switch remains in effect while choosing or restarting tracks and is stored locally only. Leaving the museum stops the ambience without forgetting the volume setting.
+
+The Playwright sound checks cover desktop, touch emulation and the compatibility route with actual browser Web Audio state observed and a silent WAV fixture for the remote preview. They verify no media request without a play action, preservation of mute, and restoration of the preference across page loads. The headless browser test does not measure loudspeaker output or native iOS hardware behaviour.
+
+## 2.2.4 dedication quotations, layout and scroll
+
+The modal and the static fallback page use the same seven quotations and displayed attributions, in the supplied reference image's exact order. This is a transcription of the supplied reference, not an independent verification of the attributions. Neither personal paragraph from 2.2.3 remains in the displayed dedication. The song-title dialog retains its former appearance.
+
+From the production mount, the browser test opens the blue room, aims at the real plaque and reads it via mouse or touch. It checks all seven quotations and attributions in order, the near-black and centered treatment, loaded mark, continuing playback, and motion suppression. The last quotation and footer are reached via desktop keyboard scrolling and phone-emulated touch scrolling. Closing restores focus and reopening starts at the top. A short landscape view still scrolls inside the dialog. The test also follows the compatibility page link to the standalone note and back. Physical phone hardware was not used.
 
 ## 2.2.2 central approach and bypass
 

@@ -29,7 +29,7 @@
 <nav>
 <button id="capture" class="inside">Resume</button>
 <button id="collection" class="inside"><svg><use href="#grid"/></svg>Collection</button>
-<button id="sound" aria-label="Turn sound on"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="soundtext">Sound off</span></button>
+<button id="sound" class="on" aria-pressed="true" aria-label="Turn sound off"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="soundtext">Sound on</span></button>
 <button id="full" aria-label="Enter fullscreen"><svg><use href="#expand"/></svg></button>
 </nav>
 </header>
@@ -73,5 +73,6 @@
 </section>
 <dialog id="dialog"><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button><div id="panel"></div></dialog>
 <audio preload="none" id="music"></audio>
+<script src="./sound.js"></script>
 <script src="pocket.js?v=3"></script><script src="dust.js?v=3"></script><script src="catalog.js"></script><script src="stone.js?v=3"></script><script src="room.js?v=3"></script><script src="gallery.js?v=3"></script><script src="museum.js?v=3"></script>
 </body></html>

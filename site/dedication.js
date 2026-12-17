@@ -1,6 +1,47 @@
 export const TITLE='In Memory of Tim Bergling';
-export const TEXT=[
- 'I grew up with Avicii’s music. As the years went by, many of my favorites changed. He never did. He was, and always will be, my number one.',
- 'I hope his music is never forgotten, and that years from now, someone hearing it for the first time feels what I felt when I was growing up.'
+// These quotations and displayed attributions are transcribed from the supplied reference.
+export const QUOTES=[
+  [
+    "Thank you for inspiring me and millions others.",
+    "Martin Garrix"
+  ],
+  [
+    "Thank you for your beautiful melodies.",
+    "David Guetta"
+  ],
+  [
+    "He was so kind, humble, talented and inspiring. Gone far too soon.",
+    "Zedd"
+  ],
+  [
+    "Thank you for changing the world with your amazing music.",
+    "Hardwell"
+  ],
+  [
+    "There will never ever be another like him.",
+    "The Chainsmokers"
+  ],
+  [
+    "Millions of people will remember you forever.",
+    "Alesso"
+  ],
+  [
+    "Maybe that’s the closest thing we have to immortality.",
+    "Skrillex"
+  ]
 ];
-export const article=()=>'<article class="memorial-note"><p class="eyebrow">AVICII • 1989–2018</p><h2 id="dedication-title" tabindex="-1" autofocus>'+TITLE+'</h2>'+TEXT.map(p=>'<p>'+p+'</p>').join('')+'</article>';
+
+// The plain HTML fallback uses the same markup with a page-level heading.
+export function article(level='h2'){
+ const page=level==='h1',heading=page?'h1':'h2';
+ const tributes=QUOTES.map(([words,credit])=>`<figure class="tribute-quote"><blockquote><p>“${words}”</p></blockquote><figcaption><span aria-hidden="true">— </span>${credit}</figcaption></figure>`).join('\n');
+ return `<article class="tribute-note">
+<div class="tribute-heading">
+<${heading} class="tribute-kicker" id="dedication-title"${page?'':' tabindex="-1" autofocus'}>${TITLE}</${heading}>
+<p class="tribute-artist">Avicii</p>
+<p class="tribute-years">1989 — 2018</p>
+</div>
+<div class="tribute-text">${tributes}</div>
+<div class="tribute-footer"><img src="./mark.svg" alt="" width="22" height="11"><p>The music lives on.</p></div>
+</article>`;
+}
