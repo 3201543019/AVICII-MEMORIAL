@@ -1,259 +1,147 @@
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import vm from 'node:vm';
-const site = new URL('../site/', import.meta.url);
-const read = name => readFileSync(new URL(name,site),'utf8');
-const catalog = vm.runInNewContext(read('catalog.js')+'\nalbums;');
-test('All original exhibit artwork, tracks and relative entrypoint assets are present', () => {
-  assert.equal(catalog.length,25);
-  assert.equal(new Set(catalog.slice(0,20).map(a=>a.cover)).size,20);
-  assert.deepEqual(Array.from(catalog.slice(20), a=>a.title), ['Dear Boy','Waiting For Love','Levels','Without You','A Sky Full of Stars']);
-  assert.equal(new Set(catalog.flatMap(a=>a.songs.map(s=>s.url))).size,47);
-  for(const a of catalog) {
-    assert.ok(existsSync(new URL(a.cover,site)));
-    for(const song of a.songs) {
-      assert.equal(new URL(song.url).hostname,'audio-ssl.itunes.apple.com');
-      assert.equal(new URL(song.link).hostname,'music.apple.com');
-    }
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {DOOR,CASE,exhibits,allowed,move,newPose,slide,START,FRONT,bypassBand} from '../site/layout.js';
+import {LEVEL_ROWS,MEMORY_KEY,levelRow,listenHistory} from '../site/listen.js';
+import {TITLE,TEXT,article} from '../site/dedication.js';
+import {GALLERY_LIGHT,SHOWS,beam,showByPreview,insideHall} from '../site/show-cues.js';
+const site=new URL('../site/',import.meta.url),read=p=>readFileSync(new URL(p,site),'utf8');
+const s=read('catalog.js'),albums=JSON.parse(s.slice(s.indexOf('[')));
+test('Retain all 25 exhibits, 50 tracks, 47 distinct Apple links and original artwork',()=>{
+ assert.equal(createHash('sha256').update(s.replaceAll('\r\n','\n')).digest('hex'),'42a9d51435c0bb71c3c842951009c836fb33b393fa72ae0e65b83214ee772b21');
+ assert.equal(albums.length,25);const tracks=albums.flatMap(a=>a.songs);
+ assert.equal(tracks.length,50);assert.equal(new Set(tracks.map(t=>t.url)).size,47);
+ for(const a of albums){
+  assert.ok(existsSync(new URL(a.cover,site)));
+  for(const t of a.songs){
+   assert.equal(new URL(t.url).hostname,'audio-ssl.itunes.apple.com');
+   assert.equal(new URL(t.link).hostname,'music.apple.com');
   }
-  const refs = [
-    ...Array.from(read('index.html').matchAll(/\b(?:src|href)="([^"#]+)"/g),m=>m[1]),
-    ...['style.css','gallery.css','extension.css'].flatMap(f=>Array.from(read(f).matchAll(/url\(["']?([^)'"]+)["']?\)/g),m=>m[1])),
-  ];
-  for(const ref of refs) {
-    assert.ok(!ref.startsWith('/')&&!ref.includes('://'),ref);
-    assert.ok(existsSync(new URL(ref,site)),ref);
+ }
+ assert.deepEqual(albums.slice(20).map(a=>a.title),['Dear Boy','Waiting For Love','Levels','Without You','A Sky Full of Stars']);
+});
+test('Main entry and compatibility build resolve under any repository subpath',()=>{
+ for(const p of ['index.html','fallback.html','dedication.html','dedication.css','style.css','extension.css','gallery.css','exhibit.css']){
+  for(const [,raw] of read(p).matchAll(/(?:\b(?:src|href)="|url\(["']?)([^"'#)\s]+)/g)){
+   const path=raw.split('?')[0];assert.ok(!path.startsWith('/')&&!path.includes('://'),path);
+   assert.ok(existsSync(new URL(path,site)),path);
   }
+ }
+ for(const p of ['vendor/three.core.min.js','vendor/three.module.min.js','vendor/Reflector.js','vendor/RoundedBoxGeometry.js','gallery-atlas.jpg','stone.bin','stone-lod.bin','vendor/THREE-LICENSE.txt'])assert.ok(existsSync(new URL(p,site)));
+ assert.doesNotMatch(read('index.html'),/pocket\.js|museum\.js|room\.js|gallery\.js/);
+ for(const name of readdirSync(site).filter(f=>f.endsWith('.js')))execFileSync(process.execPath,['--check',fileURLToPath(new URL(name,site))]);
 });
-test('Every JavaScript file passes syntax checks and mesh data is complete',()=>{
-  for(const name of readdirSync(site).filter(f=>f.endsWith('.js'))) {
-    execFileSync(process.execPath,['--check',fileURLToPath(new URL(name,site))]);
-  }
-  const mesh=readFileSync(new URL('stone.bin',site));
-  const count=mesh.readUInt32LE(0), indices=mesh.readUInt32LE(4);
-  assert.ok(count>0 && count<65536 && indices>0 && indices%3===0);
-  assert.equal(mesh.length,8+7*count+2*indices);
-  for(let i=0;i<indices;i++) assert.ok(mesh.readUInt16LE(8+count*6+2*i)<count);
+test('Both original and simplified stone geometries are valid indexed meshes',()=>{
+ for(const name of ['stone.bin','stone-lod.bin']){
+  const b=readFileSync(new URL(name,site)),n=b.readUInt32LE(0),k=b.readUInt32LE(4);
+  assert.equal(n,name==='stone.bin'?57062:5946);
+  assert.ok(k%3===0&&k>0);assert.equal(b.length,8+n*7+k*2);
+  for(let i=0;i<k;i++)assert.ok(b.readUInt16LE(8+n*6+i*2)<n);
+ }
 });
-// Run the original rendering and interaction functions against a minimal DOM
-// fixture. Browser rendering and media decoding are separate manual checks.
-function fixture(touch=false){
-  // Validate every draw call, including extreme tilt, room changes and rotation.
-  const gradient={addColorStop(){}};
-  const fakeCanvas=new Proxy({},{get:(_,key)=>key==='createLinearGradient'||key==='createRadialGradient'?
-    ()=>gradient:(...args)=>{for(const arg of args)if(typeof arg==='number')assert.ok(Number.isFinite(arg),String(key));}});
-  class Image {
-    static covers=new Set();
-    constructor(){this.width=this.naturalWidth=this.height=this.naturalHeight=512;this.complete=true;}
-    set src(url){if(url.startsWith('covers/'))Image.covers.add(this);}
-    removeAttribute(name){if(name==='src')Image.covers.delete(this);}
-  }
-  
-  const nodes=new Map();
-  class Element {
-    constructor(){this.children=[];this.hidden=false;this.dataset={};this.attributes={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.classes=new Set();this.classList={add:(...a)=>a.forEach(v=>this.classes.add(v)),remove:(...a)=>a.forEach(v=>this.classes.delete(v)),contains:v=>this.classes.has(v),toggle:(v,on)=>{on??=!this.classes.has(v);if(on)this.classes.add(v);else this.classes.delete(v);return on;}};this.parts=new Map();this.paused=true;}
-    append(...a){this.children.push(...a);}
-    get firstChild(){return this.children[0]??this.querySelector('first');}
-    get lastElementChild(){return this.querySelector('last');}
-    querySelector(k){if(!this.parts.has(k))this.parts.set(k,new Element());return this.parts.get(k);}
-    setAttribute(k,v){this.attributes[k]=String(v);}
-    removeAttribute(k){delete this.attributes[k];delete this[k];}
-    addEventListener(){}
-    getContext(){return fakeCanvas;}
-    setPointerCapture(){}
-    getBoundingClientRect(){return {left:10,top:400,width:150,height:150};}
-    closest(){return null;}
-    play(){this.paused=false;return Promise.resolve();}
-    pause(){this.paused=true;}
-    load(){}
-    blur(){}
-    showModal(){this.open=true;}
-    close(){this.open=false;}
-  }
-  const get=k=>{if(!nodes.has(k))nodes.set(k,new Element());return nodes.get(k);};
-  const doc={getElementById:get,createElement:()=>new Element(),body:new Element(),activeElement:new Element(),addEventListener(){},hasFocus:()=>true,querySelector:()=>null};
-  const context=vm.createContext({Image,document:doc,window:{addEventListener(){}},innerWidth:1366,innerHeight:768,matchMedia:()=>({matches:false}),requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout:()=>1,clearTimeout(){},performance:{now:()=>1000},sculpture:()=>()=>{}});
-  for(const name of ['pocket.js','catalog.js','room.js','gallery.js','museum.js']) vm.runInContext(read(name),context,{filename:name});
-  const run=code=>vm.runInContext(code,context);
-  run(touch?"enter({pointerType:'touch'})":"enter({pointerType:'mouse'}); setMode('relative')");
-  return run;
-}
-test('Museum builds the 20 corridor exhibits, five stands and individual lights',()=>{
-  const run=fixture();
-  assert.equal(run('locations.length'),25);
-  assert.equal(run('stands.length'),5);
-  assert.equal(run('stands.find(s=>s.i===22).cx'),0);
-  assert.equal(run('lightGroups.length'),25);
-  assert.ok(run("panels.filter(p=>+p.dataset.id<20).length===20"));
-  assert.ok(run('allowed(0,startZ-100)'));
-  assert.equal(run('allowed(foyerHalf+1,startZ)'),false);
-  assert.equal(run('allowed(0,threshold)'),false);
+test('Collection poses are reachable, face their own covers and place Levels centrally',()=>{
+ assert.equal(exhibits.filter(e=>!e.stand&&e.x<0).length,10);
+ assert.equal(exhibits.filter(e=>!e.stand&&e.x>0).length,10);
+ assert.equal(exhibits[22].x,0);
+ for(const a of exhibits){
+  const p=a.visit;assert.ok(allowed(p.x,p.z),String(a.id));
+  const dot=(a.x-p.x)*Math.sin(p.yaw)-(a.z-p.z)*Math.cos(p.yaw);
+  assert.ok(Math.abs(dot-Math.hypot(a.x-p.x,a.z-p.z))<1e-5);
+  if(a.stand)assert.ok(!allowed(a.x,a.z));
+ }
 });
-test('Artwork floats, reacts to proximity and ray targeting selects its audio',()=>{
-  const run=fixture();
-  run('x=locations[4].x;z=locations[4].z;yaw=locations[4].yaw;pitch=0;draw();updateLights();floatArt(1000)');
-  assert.ok(run('lightGroups[4].level>0'));
-  assert.equal(run('lightGroups[19].level'),0);
-  const before=run('panels[4].surface.y');
-  run('floatArt(2600)');
-  assert.notEqual(run('panels[4].surface.y'),before);
-  assert.equal(run('Number(findCover().cover.dataset.id)'),4);
-  run('aimUpdate(2000);aimUpdate(2300);aimUpdate(15000)');
-  assert.equal(run('active'),null);
-  assert.equal(run("$('playCue').hidden"),false);
-  run("view.onpointerdown({button:0,pointerType:'mouse',target:view})");
-  assert.equal(run('active'),4);
-  assert.equal(run('music.src'),catalog[4].songs[0].url);
-  assert.equal(run('music.paused'),false);
-  run("view.onpointerdown({button:0,pointerType:'mouse',target:view});aimUpdate(26000)");
-  assert.equal(run('music.paused'),true);
-  run('advance(1)');
-  assert.equal(run('active'),5);
-  run('stopMusic()');
-  assert.equal(run('active'),null);
+test('Foyer connects to corridor, blocks sideways tunnelling and respects all plinths',()=>{
+ const p=newPose();assert.equal(p.z,START);move(p,0,-10,0);assert.ok(p.z<FRONT);
+ move(p,12,0,0);assert.ok(p.x<2.4);move(p,-12,0,0);assert.ok(p.x> -2.4);
+ Object.assign(p,{x:0,z:2});move(p,0,-10,0);assert.ok(p.z>-.26);
 });
-test('Both sliding-wall switches target correctly, door closes and opens, threshold collision works',()=>{
-  const run=fixture();
-  run('x=-110;z=-270;yaw=-.451;pitch=.005;draw()');
-  assert.equal(run('findDoor().side'),1);
-  run('aimUpdate(3000)');
-  assert.equal(run("$('doorCue').hidden"),false);
-  run('toggleDoor();for(let i=0;i<4;i++)updateChamber(1800+i*800)');
-  assert.equal(run('openWidth'),305);
-  assert.equal(run('allowed(0,threshold)'),true);
-  run('x=100;z=-1230;yaw=Math.PI-Math.atan(277/303);pitch=0;draw()');
-  assert.equal(run('findDoor().side'),-1);
-  run('toggleDoor();for(let i=0;i<4;i++)updateChamber(1800+i*800)');
-  assert.equal(run('openWidth'),0);
-  assert.equal(run('allowed(0,threshold)'),false);
+test('Both sides of the sliding wall, closing safety interlock and cabinet',()=>{
+ const p=newPose();Object.assign(p,{x:0,z:-6});move(p,0,-8,0);assert.ok(p.z>DOOR);
+ p.open=true;for(let i=0;i<120;i++)slide(p,1/60);assert.equal(p.gap,3.05);
+ move(p,0,DOOR-p.z,p.gap);p.open=false;for(let i=0;i<120;i++)slide(p,1/60);assert.ok(p.gap>=.34);
+ move(p,0,-1,p.gap);slide(p,2);assert.equal(p.gap,0);
+ move(p,0,-12,0);assert.ok(p.z>CASE+1.34);assert.ok(!allowed(0,CASE,3.05));assert.ok(allowed(2,CASE,0));
 });
-test('Visiting Levels, lingering or clicking the sleeve edge does not start playback',()=>{
-  const r=fixture();
-  r("visit(22);aimUpdate(0);aimUpdate(20000)");
-  assert.equal(r("aim.dataset.id"),22);
-  assert.equal(r('active'),null);
-  r('yaw=.13;aimUpdate()');
-  assert.equal(r('findCover().button'),false);
-  assert.ok(r('findCover().cover'));
-  r("view.onpointerdown({pointerType:'mouse',button:0,target:view})");
-  assert.equal(r('active'),null);
-});
-test('Finger taps, drags and cancellation are distinct inputs',()=>{
-  const r=fixture(true);
-  r(`setMode('touch');visit(22);aimUpdate();
-    const touch=(id,x,y)=>({button:0,pointerType:'touch',pointerId:id,clientX:x,clientY:y,target:view,preventDefault(){}});
-    view.onpointerdown(touch(7,683,384));view.onpointermove(touch(7,800,379));view.onpointerup(touch(7,683,384))`);
-  assert.equal(r('active'),null);
-  assert.ok(r('yaw>0&&pitch>0'));
-  r('visit(22);aimUpdate();view.onpointerdown(touch(8,683,384));view.onpointercancel(touch(8,683,384));view.onpointerup(touch(8,683,384))');
-  assert.equal(r('active'),null);
-  r('view.onpointerdown(touch(9,683,384));view.onpointerup(touch(9,684,384))');
-  assert.equal(r('active'),22);
-  assert.equal(r('music.paused'),false);
-  r("$('playCue').onclick();aimUpdate(30000)");
-  assert.equal(r('music.paused'),true);
-});
-test('Two thumbs work independently at phone and tablet sizes',()=>{
-  for(const [w,h] of [[390,844],[844,390],[820,1180],[1180,820]]){
-    const r=fixture(true);
-    r(`innerWidth=${w};innerHeight=${h};resize();setMode('touch');
-    const tp=(id,x,y)=>({pointerId:id,button:0,pointerType:'touch',clientX:x,clientY:y,target:view,preventDefault(){}});
-    joy.onpointerdown(tp(3,85,420));
-    view.onpointerdown(tp(4,innerWidth*.7,innerHeight*.5));
-    view.onpointermove(tp(4,innerWidth*.8,innerHeight*.5-10));
-    last=900;motion();`);
-    assert.ok(r('stickY===-1&&stickX===0&&z<startZ&&yaw>0&&pitch>0'));
-    assert.ok(r('Math.abs(yaw-.1*innerWidth*2.12/Math.min(1100,innerWidth))<1e-6'));
-    r('view.onpointerup(tp(4,innerWidth*.8,innerHeight*.5-10))');
-    assert.equal(r('stickY'),-1);
-    for(const [x,y,dx,dy] of [[28,475,-1,0],[145,475,1,0],[85,533,0,1],[136,426,1,-1],[85,475,0,0]]){
-      r(`joy.onpointermove(tp(3,${x},${y}))`);
-      assert.equal(r('stickX'),dx);assert.equal(r('stickY'),dy);
-    }
-    r('joy.onpointermove(tp(3,85,420));joy.onpointercancel(tp(3,85,420))');
-    assert.ok(r('stickX===0&&stickY===0&&steering===null'));
-    r('joy.onpointerdown(tp(5,145,475));window.onblur()');
-    assert.equal(r('stickX'),0);
-  }
-});
-test('A mouse click or touch on the wall switch still opens the passage',()=>{
- const r=fixture();
- r("x=-110;z=-270;yaw=-.451;pitch=.005;draw();aimUpdate();view.onpointerdown({button:0,pointerType:'mouse',target:view})");
- assert.equal(r('opening'),true);
- r("setMode('touch');aimUpdate();const t={pointerType:'touch',pointerId:2,clientX:683,clientY:384,button:0,target:view};view.onpointerdown(t);view.onpointerup(t)");
- assert.equal(r('opening'),false);
- r("aimUpdate();$('doorCue').onclick()");
- assert.equal(r('opening'),true);
-});
-test('A direct tap on a visible play button is not swallowed by the center tap zone',()=>{
-  const r=fixture(true);
-  r(`setMode('touch');visit(22);yaw=.085;aimUpdate();
-    const action={closest:(selector)=>selector==='.sleeve'?findCover().cover:null};
-    const t={button:0,pointerType:'touch',pointerId:8,clientX:661,clientY:384,
-      target:{closest:(selector)=>selector==='.action'?action:null}};
-    view.onpointerdown(t)`);
-  assert.ok(r('look.nearCenter && look.art && !aim'));
-  assert.equal(r('active'),null);
-  r('view.onpointerup(t)');
-  assert.equal(r('active'),22);
-  assert.equal(r('music.paused'),false);
+test('Travel and easing are stable at 30, 60 and 120 updates per second',()=>{
+ for(const hz of [30,60,120]){
+  const p=newPose();p.open=true;
+  for(let i=0;i<hz;i++){move(p,0,-3.95/hz,0);slide(p,1/hz)}
+  assert.ok(Math.abs(p.z-(START-3.95))<1e-6);
+  const q=newPose();q.open=true;slide(q,1);assert.ok(Math.abs(p.gap-q.gap)<1e-6);
+ }
 });
 
-test('Mobile path avoids the desktop plane tree, bounds the canvas and handles every exhibit',()=>{
-  const r=fixture(true);
-  assert.equal(r('surfaces.length+gallery.children.length+annex.children.length'),0);
-  assert.equal(r('panels.length'),30);
-  assert.equal(r('switches.length'),2);
-  assert.equal(r('stands.length'),5);
-  assert.equal(r('!!animateStone'),false);
-  for(const [w,h] of [[390,844],[844,390],[1024,1366],[1366,1024]]){
-    r(`innerWidth=${w};innerHeight=${h};window.devicePixelRatio=3;resize();frame()`);
-    assert.ok(r("view.children[0].width*view.children[0].height<=850000"));
-    for(let i=0;i<25;i++){
-      r(`visit(${i});updateLights();floatArt(800);aimUpdate();mobile.paint(1000)`);
-      assert.equal(Number(r("aim.dataset.id")),i);
-      assert.equal(r('aim.hidden'),false);
-      assert.equal(r('active'),null);
-    }
-  }
-  r("leave()");
-  assert.equal(r("view.children[0].width"),1);
-  r("enter({pointerType:'touch'});frame()");
-  assert.equal(r('panels.length'),30);
-  assert.equal(r("view.children.length"),33);
+test('Listening session deduplicates preview aliases, restores ids and ignores invalid or blocked storage',()=>{
+ let value;
+ const store={getItem:k=>{assert.equal(k,MEMORY_KEY);return value},setItem:(k,v)=>{assert.equal(k,MEMORY_KEY);value=v}};
+ const memory=listenHistory(albums,store);
+ assert.equal(memory.record(0,90),false);assert.equal(memory.record(900,0),false);
+ assert.equal(memory.record(0,0),true);assert.equal(memory.record(22,0),true);
+ assert.equal(memory.record(22,0),false);assert.equal(memory.entries().length,2);
+ assert.match(value,/^\[\[\d+,0\],\[\d+,22\]\]$/);
+ assert.deepEqual(listenHistory(albums,store).entries(),memory.entries());
+ const aliases=albums.flatMap((a,i)=>a.songs.map((s,j)=>({i,j,url:s.url})));
+ const duplicate=aliases.find((s,i)=>aliases.slice(i+1).some(t=>t.url===s.url));
+ const twins=aliases.filter(s=>s.url===duplicate.url);
+ const alt=listenHistory(albums,{getItem:()=>{throw Error('blocked')},setItem:()=>{throw Error('blocked')}});
+ assert.equal(alt.record(twins[0].i,twins[0].j),true);
+ assert.equal(alt.record(twins[1].i,twins[1].j),false);
+ assert.equal(alt.entries().length,1);
+ assert.deepEqual(listenHistory(albums,{getItem:()=>JSON.stringify([[500,0],[0,22],[0,0],[0,0],null])}).entries(),[{id:0,album:0,title:'Even'}]);
 });
-test('Mobile chamber, door switches, and turning through narrow passages',()=>{
-  const r=fixture(true);
-  r("innerWidth=390;innerHeight=844;resize();x=-110;z=-270;yaw=-.451;pitch=.005;draw();updateLights();aimUpdate();mobile.paint(1000)");
-  assert.ok(r('doorFocus && !doorFocus.node.hidden'));
-  r("$('doorCue').onclick();for(let i=0;i<4;i++)updateChamber(1800+i*800)");
-  assert.equal(r('openWidth'),305);
-  r(`x=0;for(z of [4770,4041,4035,2336,598,250,-620,-902,-1000,-1470]){
-    for(yaw of [0,1.2,3.14,-2.3])for(pitch of [-1.1,0,1.1]){
-      draw();updateLights();floatArt(7000);aimUpdate();mobile.paint(7000)
-    }
-  }`);
-  r("x=100;z=-1230;yaw=Math.PI-Math.atan(277/303);pitch=0;draw();aimUpdate();mobile.paint(8000)");
-  assert.equal(r('doorFocus.side'),-1);
-  r("$('doorCue').onclick()");
-  assert.equal(r('opening'),false);
+test('Levels lighting sweeps from the center only once and is stationary under reduced motion',()=>{
+ const mask=(t,still=false)=>LEVEL_ROWS.map((_,i)=>levelRow(t,i,still));
+ assert.ok(mask(-.1).every(x=>x===0));assert.deepEqual(mask(0),Array(7).fill(0));
+ const first=mask(.5);assert.ok(first[3]>.8&&first[0]===0);
+ assert.ok(mask(1.46)[0]>.8);assert.ok(mask(3.8).every(x=>x===0));
+ const staticMask=mask(.56,true);assert.ok(staticMask.every(x=>x===staticMask[0]&&x>.4));
+});
+test('Each concert cue uses a distinct palette and continuous restrained movement',()=>{
+ const get=showByPreview(albums);
+ assert.deepEqual(SHOWS.map((x,i)=>get(albums[20+i].songs[0].url)?.key),SHOWS.map(x=>x.key));
+ const same=albums.flatMap(x=>x.songs).find(x=>x.url===albums[21].songs[0].url);
+ assert.equal(get(same.url).key,'waiting-for-love');assert.equal(get('https://example.com/Levels'),null);
+ assert.equal(new Set(SHOWS.map(s=>s.colors.join(','))).size,5);
+ assert.deepEqual(SHOWS[4].colors,[0xffffff]);
+ assert.deepEqual(SHOWS[2].colors,[GALLERY_LIGHT]);
+ assert.ok(insideHall({x:0,z:0}));assert.ok(!insideHall({x:0,z:7}));assert.ok(!insideHall({x:0,z:-10}));
+ for(const show of SHOWS){
+  assert.deepEqual(beam(show,4,.5,true),beam(show,4,9,true));
+  assert.notDeepEqual(beam(show,4,.5,false),beam(show,4,9,false));
+  for(let n=0;n<100;n++){
+   const a=beam(show,4,n*.03),b=beam(show,4,(n+1)*.03);
+   assert.ok(Math.abs(a.bright-b.bright)<.02&&Math.abs(a.dx-b.dx)<.04&&a.width>.12);
+  }
+ }
+});
+test('The exact dedication text is available to WebGL and fallback visitors',()=>{
+ assert.equal(TITLE,'In Memory of Tim Bergling');
+ for(const p of [TITLE,...TEXT]){
+  assert.ok(article().includes(p));
+  assert.ok(read('dedication.html').includes(p));
+ }
+ assert.match(article(),/id="dedication-title" tabindex="-1"/);
 });
 
-test('Mobile artwork cache stays bounded across a full tour and repeated exits',()=>{
-  const r=fixture(true);
-  for(let pass=0;pass<3;pass++){
-    r("enter({pointerType:'touch'});resize();frame()");
-    for(let i=0;i<25;i++){
-      r(`visit(${i});mobile.paint(1000+100*${i})`);
-      assert.ok(r("Image.covers.size>0&&Image.covers.size<=8"));
-      assert.equal(r('view.children.length'),33);
-      assert.equal(r('active'),null);
-    }
-    r('leave()');
-    assert.equal(r("Image.covers.size"),0);
-    assert.equal(r('view.children[0].width*view.children[0].height'),1);
-  }
+test('The central walkways open on both sides of the Levels stand without a wall squeeze',()=>{
+ const oldLayout=[[-4.09,22],[-2.12,13],[0,0],[2.12,-13],[4.09,-22]];
+ const old=exhibits.slice(20).map((a,i)=>{const [x,d]=oldLayout[i],r=d*Math.PI/180;return {...a,x,c:Math.cos(r),s:Math.sin(r)}});
+ const before=bypassBand(old),after=bypassBand();
+ assert.ok(before.width<.04&&after.width>.40&&after.width-before.width>.35);
+ for(const s of [-1,1]){
+  const x=s*(after.inner+after.outer)/2,p={x,z:4.85};
+  move(p,0,-10.5,0);
+  assert.ok(p.z<-5.6);
+  move(p,-x,0,0);
+  assert.ok(Math.abs(p.x)<1e-6);
+  move(p,0,-8,0);
+  assert.ok(p.z>DOOR,'a closed door is still a collision');
+  assert.ok(allowed(s*5.36,-3.17));
+ }
+ const central={x:0,z:5};move(central,0,-12,0);
+ assert.ok(central.z>.32&&central.z<.43,'The central pedestal is still tangible');
+ assert.ok(Math.abs(LEVEL_ROWS[3]-(exhibits[22].z-.34))<1e-8,'Gold sweep stays aligned with the revised centre display');
 });

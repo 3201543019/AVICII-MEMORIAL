@@ -1,23 +1,24 @@
 // The same carved mesh is used on the GPU and on browsers with WebGL disabled.
 // Project onto the vertical plane through the centre of the case. Its transform
 // then puts that plane in the museum camera, with the glass in front of the stone.
-function sculpture(zCenter) {
- const stage=plane('sculpture',384,384,0,0,zCenter,0,0,'<canvas aria-label="Floating stone Avicii emblem"></canvas>')
- const canvas=stage.firstChild
- const dim=1024
+function sculpture(zCenter,bitmap=null) {
+ const stage=bitmap?null:plane('sculpture',384,384,0,0,zCenter,0,0,'<canvas aria-label="Floating stone Avicii emblem"></canvas>')
+ const canvas=bitmap||stage.firstChild
+ const dim=bitmap?320:1024
  canvas.width=canvas.height=dim
  let renderer,oldTheta,oldDistance,prevHeight,lastPaint=0,mesh
  const orient=theta=>'translate3d(0,0,'+zCenter+'px) rotateY('+theta+'rad) translate(-50%,-50%)'
  fetch('stone.bin').then(resp=>resp.arrayBuffer()).then(buf=>{
    const [count,n]=new Uint32Array(buf,0,2)
+   if(!count||count>=65536||!n||8+7*count+2*n!==buf.byteLength)throw new Error('Invalid sculpture mesh')
    const points=new Int16Array(buf,8,count*3)
    const triangles=new Uint16Array(buf,8+count*6,n)
    const light=new Uint8Array(buf,8+count*6+n*2,count)
    mesh={points,triangles,light,count}
    init()
- })
+ }).catch(()=>{renderer=null})
  function init(){
-   const gl=canvas.getContext('webgl2',{alpha:true,preserveDrawingBuffer:true,antialias:true})
+   const gl=!bitmap&&canvas.getContext('webgl2',{alpha:true,preserveDrawingBuffer:true,antialias:true})
    renderer=gl?gpu(gl,mesh):software(canvas.getContext('2d'),mesh)
    oldTheta=null
  }
@@ -76,14 +77,14 @@ function sculpture(zCenter) {
    }
  }
  function software(ctx,{points,triangles,light,count}){
-   const w=768,px=new Float32Array(count),py=new Float32Array(count),depth=new Float32Array(count)
+   const w=bitmap?dim:768,px=new Float32Array(count),py=new Float32Array(count),depth=new Float32Array(count)
    canvas.width=canvas.height=w
    const image=ctx.createImageData(w,w),buf=image.data,zbuf=new Float32Array(w*w)
    return (cs,sn,dist,y)=>{
      zbuf.fill(-1e5);buf.fill(0)
      for(let j=0;j<count;j++){
        const u=points[3*j]/128,v=points[3*j+2]/128
-       const z=cs*v+sn*u,k=2*dist/(dist-z)
+       const z=cs*v+sn*u,k=(w/384)*dist/(dist-z)
        px[j]=w*.5+k*(cs*u-sn*v)
        py[j]=w*.5+k*(y-points[3*j+1]/128)
        depth[j]=k*z
@@ -111,16 +112,20 @@ function sculpture(zCenter) {
    }
  }
  return function update(time){
-   if(!renderer)return
+   if(!renderer)return false
    const d=Math.hypot(x,z-zCenter)
    const theta=Math.atan2(x,z-zCenter)
-   const v=5+Math.sin(time*.00123)*5.5+Math.sin(time*.00246+.9)*.61
+   // The phone moves the cached projection, not every triangle, when bobbing.
+   if(bitmap&&oldTheta!=null&&(time-lastPaint<95||
+     (Math.abs(theta-oldTheta)<.008&&Math.abs(d-oldDistance)<14)))return true
+   const v=bitmap?0:5+Math.sin(time*.00123)*5.5+Math.sin(time*.00246+.9)*.61
    const changed=oldTheta!==theta||d!==oldDistance
    if(!changed&&Math.abs(v-prevHeight)<.09)return
    if(!changed&&time-lastPaint<38)return
    lastPaint=time
-   if(changed)stage.style.transform=orient(theta)
+   if(changed&&stage)stage.style.transform=orient(theta)
    renderer(Math.cos(theta),Math.sin(theta),d,v)
    oldDistance=d;oldTheta=theta;prevHeight=v
+   return true
  }
 }

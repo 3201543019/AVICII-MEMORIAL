@@ -265,3 +265,22 @@ button{touch-action:manipulation}
  .touch #player,.touch.visiting nav,.touch.visiting #leave{backdrop-filter:none;background:#101011e8}
 }
 @media(max-height:355px){footer{display:none}}
+
+/* The mobile scene is a single opaque bitmap; only nearby targets are shown. */
+#pocket{pointer-events:none}
+.pocket-play,.pocket-switch{
+ position:absolute;touch-action:none;cursor:pointer;
+ border-radius:50%;color:#fff;border:1.5px solid #fff9ebcc;
+ background:#100f0dbd;box-shadow:0 3px 12px #0005;
+}
+.pocket-play span,.pocket-play svg{width:62%;height:62%;display:grid;place-items:center}
+.pocket-play svg{width:100%;height:100%}
+.pocket-play.aim,.pocket-play:active{border-color:#ffe2ab;box-shadow:0 0 15px #ffcb7299}
+#view .pocket-switch{pointer-events:auto;color:var(--accent);border-color:currentColor;border-radius:8px}
+#view .pocket-switch.direct{background:#fff0c4;color:#15120e}
+.pocket-switch *,.pocket-play *{pointer-events:none}
+.touch.visiting nav,.touch.visiting #leave,.touch #player,.touch dialog::backdrop{backdrop-filter:none}
+@media (pointer:coarse) {
+ .logo{filter:none}
+ #spark{display:none}
+}

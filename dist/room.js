@@ -2,13 +2,16 @@ const caseZ=-1778,threshold=-900,doorHalfWidth=305
 const doors=[],switches=[],lightGroups=[]
 let animateStone,openWidth=0,second=false,opening=false,doorTravel=0,lastSlide=0,doorFocus=null
 function switchPanel(x,z,side){
- const node=plane('door-pad '+(side>0?'gold-pad':'blue-pad'),79,112,x,0,z,side>0?0:180,0,
+ const node=mobile?mobile.doorButton():plane('door-pad '+(side>0?'gold-pad':'blue-pad'),79,112,x,0,z,side>0?0:180,0,
   '<button type="button" tabindex="-1" aria-label="Open sliding wall"><span class="door-icon"><i></i><i></i></span></button><span class="free-prompt">Click</span>')
- const button=node.querySelector('button')
+ const button=mobile?node:node.querySelector('button')
  switches.push({x,z,side,node,button})
  button.onclick=e=>{if(e.detail===0&&here)toggleDoor()}
 }
 function buildDoors(){
+ switchPanel(-401,-866,1)
+ switchPanel(377,-927,-1)
+ if(mobile)return
  const graphic='<div class="tribute">'+tribute+'</div>'
  for(const side of [-1,1]){
    const offset=side*doorHalfWidth/2,leaf=side<0?'left':'right'
@@ -29,8 +32,6 @@ function buildDoors(){
  plane('lintel',612,127,0,-267,-913)
  plane('sill',613,36,0,163,-897,0,90)
  plane('sill',613,25,0,-201,-928,0,-90)
- switchPanel(-401,-866,1)
- switchPanel(377,-927,-1)
 }
 function moveLeaves(width){
  const changed=(openWidth===0)!==(width===0)
@@ -70,7 +71,7 @@ function updateChamber(time){
      doorTravel=next;moveLeaves(gap)
    }
  }
- if(!annex.hidden)animateStone(time)
+ if(!mobile&&!annex.hidden)animateStone(time)
  const inside=z<threshold-8
  if(second!==inside){
    second=inside;document.body.classList.toggle('chamber',inside)
@@ -156,6 +157,7 @@ function buildChamber(){
  animateStone=sculpture(caseZ)
 }
 function beam(id,cx,cz,atWall){
+ if(mobile){lightGroups.push({id,cx,cz,atWall,level:-1});return}
  const elements=[],tone=albums[id].tone
  const r=atWall?-Math.sign(cx)*90:0
  function light(cls,...args){
@@ -176,7 +178,7 @@ function updateLights(){
  for(const l of lightGroups){
    const d=Math.hypot(x-l.cx,z-l.cz)
    const weight=l.atWall?clamp((370-d)/180,0,1):clamp((546-d)/242,0,1)
-   if(weight>0){
+   if(!mobile&&weight>0){
      const a=Math.atan2(x-l.cx,z-l.cz)
      if(l.bearing!==a){
        l.bearing=a
@@ -186,6 +188,7 @@ function updateLights(){
    const level=Math.round(weight*weight*(3-2*weight)*32)/32
    if(level===l.level)continue
    l.level=level
+   if(mobile)continue
    for(const n of l.elements){
      n.hidden=level===0
      if(level)n.style.setProperty('--strength',level)

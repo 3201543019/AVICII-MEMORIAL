@@ -1,0 +1,23 @@
+#view{cursor:grab;outline:none}
+#render{display:block;width:100%;height:100%;touch-action:none}
+#reticle{display:block!important;width:5px;height:5px;pointer-events:none}
+#reticle.over:after{border-color:#ffe3a5;box-shadow:0 0 11px #fbcd70}
+#settings{width:30px;height:36px}
+#settings svg{width:19px;height:19px}
+#notice{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:auto;font-size:14px;color:#eee3ce;background:#08090a;z-index:3;padding:32px}
+#noticeText{max-width:36ch;line-height:1.7}
+#lite{display:block;margin-top:20px;padding:14px 19px;color:#ffe3ba;border:1px solid #a98f68;border-radius:32px;text-decoration:none}
+#metrics{position:absolute;left:16px;bottom:6px;font:11px monospace;color:white;background:#111b;padding:6px;pointer-events:none}
+#panel .setting{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin:24px 0;border-bottom:1px solid #fff2;padding-bottom:22px}
+.setting select{font:inherit;border:1px solid #fff3;background:#272523;border-radius:10px;padding:8px 14px}
+.setting output{color:#f0d1a1;font-variant-numeric:tabular-nums}
+.setting input{width:100%;accent-color:#e5c790}
+#panel p{line-height:1.6}#panel a{line-height:1.4}
+.free #playCue,.free #doorCue {pointer-events:auto}
+.visiting header{top:calc(var(--safe-t) + clamp(14px,3vh,36px))}
+.visiting nav,.visiting #leave{background:#090c10a8;border-color:#fff3}
+.visiting #guide{background:#0b0e11ac;color:#f0ede6}
+#vignette{background:radial-gradient(ellipse,transparent 55%,#0002 79%,#0006),linear-gradient(#0005,transparent 19%,transparent 82%,#0005)}
+@media(max-width:690px){.visiting #full,.visiting #capture{display:none!important}.visiting nav{gap:12px}.visiting #collection{font-size:13px;gap:5px}.visiting #settings{width:22px}.visiting #leave{gap:4px;font-size:13px}.visiting header{left:calc(var(--safe-l) + 12px);right:calc(var(--safe-r) + 12px)}.visiting nav,.visiting #leave{padding-inline:10px}}
+@media(max-width:355px){.visiting #collection svg{display:none}.visiting nav{gap:10px}}
+@media(max-height:500px){.visiting header{top:calc(var(--safe-t) + 7px)}.visiting nav,.visiting #leave{height:38px}.touch.listening #doorCue{top:49%;left:auto;right:5vw;transform:none}.touch.listening #playCue{min-height:40px}}

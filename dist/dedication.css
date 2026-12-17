@@ -1,0 +1,19 @@
+.memorial-note{color:#f8f5ef}
+.memorial-note .eyebrow{color:#b8c9d3;text-transform:uppercase;font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.19em;margin:0 0 13px}
+.memorial-note h1,.memorial-note h2{font:500 clamp(24px,5vw,35px)/1.2 system-ui,sans-serif;margin:0 0 25px;text-wrap:balance}
+.memorial-note h2:focus{outline:none}
+.memorial-note p:not(.eyebrow),#panel .memorial-note p:not(.eyebrow){color:#e5edf1;font:400 clamp(15px,2.9vw,17px)/1.66 system-ui,sans-serif;margin:0 0 18px}
+.memorial-note p:last-child,#panel .memorial-note p:last-child{margin-bottom:0}
+#dialog[data-view="dedication"]{margin:auto;border-color:#7db2c951;background:#15202aeF;padding:clamp(24px,5vw,43px);width:min(520px,91vw);max-height:84dvh}
+#dialog[data-view="dedication"] #dismiss{top:9px;right:9px;min-width:44px;min-height:44px}
+#dialog[data-view="dedication"] #dismiss:focus-visible,#readCue:focus-visible{outline:2px solid #a5d8f2;outline-offset:2px}
+.memory-list{max-height:min(48dvh,340px);overflow:auto;scrollbar-width:thin;padding-left:1.65em;color:#e5edf1;font:400 16px/1.55 system-ui,sans-serif}
+.memory-list li{padding:.42em 0 .42em .25em;border-bottom:1px solid #cadfed38}
+#readCue{position:absolute;z-index:2;top:calc(50% + 30px);left:50%;transform:translateX(-50%);background:#101d2aee;color:#e2f6ff;border:1px solid #97c6d68f;min-height:44px;padding:10px 17px;border-radius:22px;white-space:nowrap;font:500 14px/1 system-ui,sans-serif;pointer-events:none}
+.free #readCue,.touch #readCue{pointer-events:auto}
+#reticle.reading:after{border-color:#a5d8f2;box-shadow:0 0 10px #95d2ed}
+.dedication-entry{border:1px solid #fff3;padding:11px 15px;border-radius:15px;margin:14px auto 24px;display:block;color:#e2f6ff}
+#home .dedication-link{display:inline-block;margin:16px auto;color:#b7d8ea;text-underline-offset:4px;font:500 13px/1.4 system-ui,sans-serif}
+body.dedication-page{min-height:100dvh;margin:0;box-sizing:border-box;padding:25px;display:grid;place-items:center;background:#090f15}
+.dedication-page main{max-width:470px;padding:clamp(22px,6vw,42px);background:#15202a;border:1px solid #7db2c94d;border-radius:19px}
+.dedication-page a{display:inline-block;margin-top:22px;color:#b9e0f6;text-underline-offset:4px;font:500 15px/1.45 system-ui,sans-serif}

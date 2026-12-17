@@ -1,143 +1,86 @@
-# Avicii Memorial Museum
+# Avicii Memorial Museum · 2.2.2
 
-A futuristic first-person interactive fan memorial to Tim Bergling (1989–2018).
+An unofficial, first-person tribute to Tim Bergling (1989–2018). The original artwork, all 25 displays and the Apple Music catalogue remain in place. The main experience now runs in one Three.js / WebGL 2 scene on desktop, phone and tablet. No CDN, hosted SDK, account or backend is required to render the museum.
 
-This mobile and desktop edition (1.1.0) builds on the standalone export of the museum's version 3 (source commit `01be9a8e83af40e6bf77df5ec35b5ee95dae23fb`). It retains the original artwork, gallery layout, sculpture, lighting, and music catalog. No account integration, platform SDK, secret, or hosted backend is required.
+## 更新现有 GitHub 仓库
 
-## Updating an existing GitHub Pages site
+当前版本基于 [3201543019/AVICII-MEMORIAL · bbd2ccd](https://github.com/3201543019/AVICII-MEMORIAL/tree/bbd2ccdf3e787abda0fedd7b614570dbf4d42f67)。[下载修改前的原版](https://github.com/3201543019/AVICII-MEMORIAL/archive/bbd2ccdf3e787abda0fedd7b614570dbf4d42f67.zip)。
 
-Extract the ZIP and open the `avicii-memorial-museum` folder. Use the layout that matches your existing repository:
+1. GitHub 上若仍是最初的 bbd2ccd 版，解压后使用 **Update 2.2.2 增量包**；另建仓库或需要完整备份时用 **Museum 2.2.2 完整包**。选一个，不要把两个压缩包一起上传。
+2. 先解压。最稳妥的方式是将解压后的内容直接覆盖本地克隆仓库的根目录，然后提交到 `main`。不要删除未变动的文件。若用 GitHub 网页操作，在仓库根目录选择 **Add file → Upload files**，将解压后目录**里面的文件和文件夹**一起拖入，保留目录结构。不要上传 ZIP、套一层文件夹，或把 `site/` 里的内容直接放到仓库根目录。增量包无需替换原有的 `.github/workflows/pages.yml`。
+3. **Settings → Pages → Build and deployment → Source** 应为 **GitHub Actions**。原有部署流程会在提交后执行 `npm ci`、测试、重建 `dist/` 并发布。到 **Actions → Deploy museum to GitHub Pages** 查看结果。若当前设置已是 GitHub Actions，无需另行发布。
+4. 打开 [项目主页](https://3201543019.github.io/AVICII-MEMORIAL/) 并刷新缓存。入馆后顶部有设置按钮，可切换 Graphics 和 Look sensitivity。
+5. 若只做普通静态托管，完整包的 `dist/` 内所有内容可直接作为网站根目录使用，保留自定义域名的 CNAME。不要双击 HTML 用 file:// 打开，浏览器会阻拦模块或模型加载。
 
-- **Project with `site/` and `package.json`:** Open **Add file → Upload files** at the repository root. Upload the updated `site/`, `tests/`, `package.json`, `package-lock.json`, and `README.md` together. Keep your existing `.github/workflows/pages.yml`. Commit to `main` and check the Pages job under **Actions**. The workflow builds the site from source. The old test suite expects automatic playback and must be updated too.
-- **Static site with `index.html` in the publishing folder:** Upload the **contents** of `dist/` into that same folder, replacing the old files. Keep any custom `CNAME` in place. Do not nest the site under an extra folder.
+如果提交后要回滚，可在 GitHub 回退该次提交或恢复原版。不要覆盖比 bbd2ccd 更新的个人修改，请先比较再合并。此包未更改线上仓库。
 
-Do not upload the ZIP itself. For a new repository, see GitHub Pages deployment below.
+## Visit
 
-## Quick start
+- **Desktop**: Enter Museum → move with WASD or arrow keys. Hold Shift to walk faster. Mouse look in pointer-lock mode; drag to look if lock is unavailable. Esc releases the pointer, stops the current preview or exits according to your current state. Click an empty area to resume mouse lock.
+- **Touch**: hold or drag the lower-left direction pad; swipe the right half with your other hand. Both fingers work at the same time. Tap the play symbol on the artwork or the Play cue. Portrait and landscape use the same scene.
+- **Music**: lining up the white reticle only highlights the button. Click the highlighted play button to play or pause. Collection lists all 25 displays; select the title to visit without playback, or its separate play button to listen. The player includes a track list, skip, previous, seek, pause, mute, stop and Apple Music links.
+- **Shortcuts**: C collection, G settings, P track list while listening, M sound, F fullscreen where supported. Press E or click the illuminated wall switch behind the five stands to open the hidden room. There is a second switch inside. The sliding leaves stop short of the visitor.
+- **Graphics**: Auto starts at Medium on touch devices or High on desktop. It adjusts pixel density, then changes tiers if sustained frame times warrant it. Low omits the mirrored render pass, uses a simpler light treatment and keeps the smaller sculpture mesh. Medium and High use a reduced-size reflection pass and can load the original detailed sculpture. Look sensitivity and quality persist in local storage where available. Reduced-motion preferences stop the floating artwork and sculpture animation.
+- **Compatibility**: use the link in Settings or on the WebGL error notice. `fallback.html?mobile=1` retains the original lightweight Canvas route. The old renderer does not boot alongside WebGL. No music is bundled. Apple preview URLs can change, expire or be unavailable on a network, in a region or on a codec-limited device. Select the current track for its Apple Music link if a preview fails.
 
-Install Node.js 20 or newer (Node 22 recommended). From a terminal in this project folder:
+## New in 2.2.2
+
+- **主厅更好走**：Levels 沿中轴向入口前移半米（场景尺度），侧边四个展台略向外、向后错开。走到中央展台前，向左或向右一步即可绕到后面；展台仍然有碰撞，不是从正中穿过。
+- **中央五首的专属灯光**：实际播放预览且身处主厅时，周边的馆灯会渐暗，通道和出口仍保留照明。Dear Boy 是交错的靛蓝/薰衣草紫光柱；Waiting for Love 用封面里的珊瑚红、橙、紫、蓝、薄荷绿缓慢轮换；Levels 用与展馆常设灯完全相同的暖金光柱，同时保留一次金色波纹；Without You 用青绿薄荷潮汐；A Sky Full of Stars 是纯白的交错光柱。光柱从天花板射下，地板上有对应光斑。暂停、结束或离开主厅，馆灯恢复。启用“减少动态效果”后，光柱停在固定位置，Levels 的波纹改为短暂静态暖光，光柱也保持静止。低画质保留八根光柱，中/高画质十二根。
+- **蓝房记得你听过的歌**：成功开始播放后，展廊仍会留下小光痕；蓝房不再显示抽象星点，而是按首次播放顺序写出曲目名称，重复播放不会多记。石雕两侧的屏最多同时显示八首；点屏或按 E 能看完整名单。没有播放记录也能进入蓝房。记录仅存在本标签页会话，刷新保留，不上传；如果浏览器禁用会话存储，则只留在当前页面。兼容模式保留原布局和阅读入口，但不渲染新灯光和蓝房歌名屏。
+
+- **蓝房铭牌**：柜子底部有一块小铭牌。用准星对准后点击、轻触或按 E 阅读，点击关闭或按 Esc 返回，不会打断正在播放的曲目。也可从 Collection 的 “Read the dedication” 直接阅读；兼容模式的欢迎页提供纯 HTML 版本。
+
+## Run, test and deploy
+
+Use Node.js 20+ (the included Pages workflow uses Node 22). In the directory containing `package.json`:
 
 ```sh
 npm ci
-npm run dev
-```
-
-Open http://localhost:4173/ to enter the museum. Use a local HTTP server; opening the HTML directly as a file can prevent the sculpture's binary mesh from loading.
-
-There are no third-party JavaScript dependencies. Node is only used for development, validation and copying the static production files. Visitors need a modern web browser with CSS 3D transforms and canvas support. A WebGL 2 renderer is used when available; the existing canvas software renderer is the fallback. System fonts are used.
-
-## Controls
-
-| Input | Action |
-| --- | --- |
-| Enter Museum | Begin in the foyer |
-| W / A / S / D | Move forward / left / backward / right |
-| Mouse | Look around and aim the central white dot |
-| Shift | Move faster |
-| Arrow keys | Move or turn using the keyboard |
-| Aim at a play icon | Highlight it without starting or changing music |
-| Click while the white dot is on a play icon | Play or pause the targeted preview |
-| Touch: hold or slide on the lower-left direction pad | Walk or strafe, including diagonally |
-| Touch: swipe on the right half | Turn or tilt the view, even while moving |
-| Touch: tap the visible play icon or the Play / Pause button when aimed | Play or pause the preview. A swipe is not a tap |
-| Touch: tap the door switch or the Tap prompt | Open or close the sliding wall |
-| Aim at the wall switch and click (or E) | Open or close the sliding wall |
-| Esc | Release the mouse pointer; click Resume to recapture it |
-| C | Browse the collection, jump to an exhibit, or play tracks |
-| M | Toggle sound |
-| P | Open the active exhibit's track list |
-| Space | Play or pause the active preview while exploring |
-| F | Toggle fullscreen |
-
-Mouse, touch, and keyboard turning sensitivity are 20% lower than in the original export. Walking speed is unchanged. The camera updates at most once per animation frame. In touch mode, floating artwork updates at about 30 fps or less to reduce work while looking around.
-
-The hallway contains 20 releases (10 on each side) and the central room has five featured stands, with Levels in the middle. The closed memorial wall splits into two sliding leaves and reveals a blue sculpture room. There is also a switch inside that room.
-
-## Production build
-
-```sh
 npm test
 npm run build
-npm run preview
+npm run preview -- --host 127.0.0.1 --port 4173 --base /AVICII-MEMORIAL
 ```
 
-The static output is `dist/`. It contains only browser-ready files and a `.nojekyll` marker, with no runtime build or framework required. A built copy is provided in the ZIP for immediate static hosting; it can always be recreated from `site/`.
+Open http://127.0.0.1:4173/AVICII-MEMORIAL/ . For source development run `npm run dev -- --host 127.0.0.1` and open http://127.0.0.1:4173/ . The build replaces `dist/` with a clean copy of `site/` plus `.nojekyll`. Do not edit generated files directly. New repositories need the hidden `.github/workflows/pages.yml` file from the full ZIP. Keep it under that exact path. The deployment branch is `main`.
 
-To test hosting beneath a repository path instead of the domain root:
-
-```sh
-npm run preview -- --base /avicii-memorial-museum/
-```
-
-Open http://localhost:4173/avicii-memorial-museum/ (including the trailing slash).
-
-To use another port, append `-- --port 8080` to the dev or preview command. Stop the server with Ctrl+C.
-
-## GitHub Pages deployment
-
-1. Create a repository on GitHub, such as `avicii-memorial-museum`, with the default branch named `main`.
-2. Extract the ZIP, then put the contents of the `avicii-memorial-museum` folder into the root of the repository. Include the hidden `.github/` directory and `.gitignore`.
-3. In the repository's **Settings → Pages**, set the build and deployment source to **GitHub Actions**.
-4. Under **Actions**, run **Deploy museum to GitHub Pages** (or push a commit to `main`). The supplied workflow installs the locked dependencies, runs the tests, builds `dist/`, uploads it and deploys it.
-5. Open the Pages URL shown on the workflow's successful deployment, typically `https://YOUR-USERNAME.github.io/avicii-memorial-museum/`.
-
-For command-line Git, after extracting and creating an empty GitHub repository:
+Optional end-to-end test (not needed by the deployed site or CI):
 
 ```sh
-git init
-git add .
-git commit -m "Initial museum export"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/avicii-memorial-museum.git
-git push -u origin main
-```
-
-If Pages was not enabled before the first push, enable it and run the workflow again. The workflow requires GitHub Pages to be enabled and the repository to be eligible for it. Follow the hosting settings for your account. For a custom domain, configure the domain in Pages settings.
-
-The code uses relative paths for all local scripts, styles, images and the mesh. No fixed repository name, absolute asset base, special redirect or routing rule is needed. For another static host, publish the contents of `dist/` with `index.html` at the host's document root. No GitHub repository or deployment has been created by this export.
-
-Official GitHub documentation:
-- https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
-- https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
-
-## Project structure
-
-- `site/index.html` — Entry screen, exhibition interface, player and controls.
-- `site/style.css`, `extension.css`, `gallery.css` — Architecture, light effects and presentation.
-- `site/dust.js` — Animated entrance background.
-- `site/catalog.js` — 25 exhibits and 47 distinct Apple Music audio previews.
-- `site/gallery.js` — Foyer, hallway, plinths, floating covers and collision boundaries.
-- `site/room.js` — Door, switches, reactive light effects and the secret sculpture room.
-- `site/museum.js` — Camera, navigation, selection, player and collection.
-- `site/stone.js` and `site/stone.bin` — Mesh rendering and complete prebuilt sculpture asset.
-- `site/covers/`, `site/*.svg`, `site/grain.png` — Original local visual assets.
-- `scripts/` — Native Node build and preview commands.
-- `tests/` — Automated source, asset, scene geometry and interaction checks.
-- `tools/carve.py` — Original sculpture generation source (output path updated to the portable source directory).
-- `.github/workflows/pages.yml` — Automated GitHub Pages deployment.
-
-## External content and music
-
-The gallery's visuals are local assets included in the archive. The audio player streams the existing 47 distinct short preview URLs from `audio-ssl.itunes.apple.com`. The associated Apple Music links point to `music.apple.com`. No full songs, audio files, Apple Music login, API key, or subscription service are bundled.
-
-Preview links may change, expire, be restricted by region, or be unavailable on particular networks (including in mainland China). Hosting independently does not guarantee access to those audio services. If a track is unavailable, the existing player exposes an unavailable state and its details link. Starting a preview requires user input. Simply looking at a play icon will never start a preview.
-
-The project is an unofficial fan memorial. Artist names, trademarks, album art, and commercial recordings retain their existing rights. No third-party redistribution license is granted by this ZIP. Review permissions and provider terms before publishing the included artwork or preview links publicly. The original audio URLs are preserved so they can be maintained in `site/catalog.js`.
-
-## Optional sculpture regeneration
-
-The mesh is included, so Python is not required for use or hosting. If you intend to edit the sculpture generator, install Python 3 and its scientific packages in a separate virtual environment:
-
-```sh
-python -m pip install -r tools/requirements.txt
-python tools/carve.py
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
 npm run build
+node tests/browser.cjs desktop
+node tests/browser.cjs mobile
+node tests/listening-browser.cjs desktop
+node tests/listening-browser.cjs mobile
+node tests/concert-browser.cjs desktop
+node tests/concert-browser.cjs mobile
+node tests/walk-browser.cjs desktop
+node tests/walk-browser.cjs mobile
 ```
 
-Generating the mesh can require significant memory. The prebuilt mesh is the one from the published project; regeneration may differ with library versions.
+The browser suite launches the preview on loopback ports 4455/4456 and substitutes a silent WAV for remote audio to isolate player behavior. Tests use the `?test` URL flag to access local-only scene pose and statistics from the browser console. For a live frame-time overlay, append `?stats` to the normal URL. See [TEST-REPORT.md](TEST-REPORT.md) for observed results and limitations.
 
-## Verification
+## What changed
 
-Run `npm run check` to execute the automated tests and rebuild the site. The tests cover assets and previews, exhibit layout, proximity lighting, the sculpture, door switches and collision, aiming without autoplay, intentional clicks and taps, drag cancellation, and simultaneous movement and camera gestures.
+| Path | Responsibility |
+| --- | --- |
+| `site/index.html`, `app.js`, `exhibit.css` | Original welcome screen and HTML player; input, dialogs, settings, fallback and context-loss handling |
+| `site/engine.js` | Dynamic engine import on entry, perspective camera, ray tests, quality adaptation, visibility, lazy art and mesh caches, disposal |
+| `site/layout.js` | World coordinates, collision substeps, five oriented plinths, door interlock and movement |
+| `site/architecture.js` | Reception, memorial panel, corridor and main hall, animated wall, blue room, glass cabinet and fixtures |
+| `site/materials.js` | PBR surfaces, procedural stone, brushed-metal texture, environment map, projected light and floor shader |
+| `site/listen.js`, `site/listening-effects.js` | Local listening history, corridor inlays and one-shot Levels lights |
+| `site/show-cues.js`, `site/concert-lights.js`, `site/song-panels.js` | Playback-scoped cues, batched ceiling columns and floor pools, and the blue-room song-title panels |
+| `site/catalog.js`, `covers/`, `stone.bin` | Unmodified original content |
+| `site/vendor/` | Three.js r180 ES modules, local examples and MIT license |
+| `tools/atlas.cjs`, `tools/mesh-lod.py` | Optional regeneration of the prebuilt cover atlas and low-detail mesh, using Sharp and NumPy respectively |
 
-Chrome checks included desktop playback and phone- and tablet-sized layouts in portrait and landscape, with touch controls enabled. Physical iPhone and iPad hardware, mobile Safari performance, live GitHub deployment and regional access to Apple audio have not been verified for this update.
+The distant cover atlas is replaced by the original files as the viewer approaches. At most two cover decodes start concurrently; individual GPU textures are capped at 512 px on touch devices or 768 px on desktop. The cache targets 12/21 entries and evicts distant images after a short grace period. Shared geometry and materials, instanced trim and lights, frustum culling and near/far corridor groups limit work. The hidden chamber and its sculpture load on demand. The original 57,062-vertex sculpture steps down to 5,946 vertices at distance or on Low. Render resolution is capped independently of device pixel ratio. Returning to the entrance disposes the renderer and its scene resources.
+
+Lighting combines directional, hemisphere and proximity lighting, a generated environment, rough planar reflections and baked-style light gradients. The atmospheric shafts, bloom halos and contact shadows are inexpensive authored approximations, not a full volumetric simulation, path tracer or screen-space ambient-occlusion pass.
+
+## Attribution
+
+This is an unofficial fan memorial. Artist names, marks, artwork and recordings remain the property of their respective rights holders. This package grants no third-party redistribution rights. Review permissions and provider terms before publishing artwork or preview links. Three.js is distributed under the included [MIT license](site/vendor/THREE-LICENSE.txt).

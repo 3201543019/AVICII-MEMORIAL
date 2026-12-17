@@ -29,6 +29,7 @@ function floatArt(time){
      if(node.style.display==='none'||gallery.hidden)continue
      const delta=sign*h
      if(node.surface)node.surface.y=node.surface.rest+delta
+     if(mobile)continue
      if(node.lift!==undefined&&Math.abs(delta-node.lift)<.06)continue
      node.lift=delta
      node.style.translate='0px '+delta.toFixed(2)+'px'
@@ -37,10 +38,11 @@ function floatArt(time){
 }
 function sleeve(i,w,x,y,z,angle,carry){
  const a=albums[i],img='<img draggable="false" alt="'+a.title+'" src="'+a.cover+'">'
- const piece=carry(plane('sleeve',w,w,x,y,z,angle,0,img+'<span class="action">'+icon('play')+'</span>'))
+ const piece=carry(mobile?mobile.playButton(i):plane('sleeve',w,w,x,y,z,angle,0,img+'<span class="action">'+icon('play')+'</span>'))
  piece.surface={x,y,z,w,rest:y,s:Math.sin(angle*Math.PI/180),c:Math.cos(angle*Math.PI/180)}
  piece.dataset.id=i
  panels.push(piece)
+ if(mobile)return
  const reflection=carry(plane('mirror',w,w,x,330-y,z,angle,0,img),-1)
  reflection.setAttribute('aria-hidden','true')
 }
@@ -98,25 +100,27 @@ function foyer(){
 }
 function corridor(){
  // Five shorter sections avoid one very long perspective texture.
- for(let j=0;j<5;j++){
+ if(!mobile)for(let j=0;j<5;j++){
    const p=galleryStart+2*j*bayDepth
    shell(hallHalf,p,p+bayDepth*2,-235,'aisle')
    for(const s of [-1,1])plane('wall-base',bayDepth*2+1,404,s*(hallHalf+3),-35,p+bayDepth,-90)
  }
  for(let j=0;j<10;j++){
    const z=foyerEdge-(j+.5)*bayDepth
-   plane('ceiling-slot',188,20,0,-232,z,0,-90)
+   if(!mobile)plane('ceiling-slot',188,20,0,-232,z,0,-90)
    for(const s of [-1,1]){
      const i=2*j+(s>0?1:0),a=albums[i],r=-s*90
      locations[i]={x:-s*24,z,yaw:s*Math.PI/2}
-     plane('wall gallery-bay speckle',bayDepth+.55,401,s*hallHalf,-35,z,-90,0,
-       '<div class="bay"><div class="sconce"></div></div>').id='bay-'+i
-     plane('wash',206,274,s*(hallHalf-22),163,z,0,90)
      const carry=floatingSet(i)
-     carry(plane('shadow',150,150,s*(hallHalf-6),-6,z,r))
+     if(!mobile){
+       plane('wall gallery-bay speckle',bayDepth+.55,401,s*hallHalf,-35,z,-90,0,
+         '<div class="bay"><div class="sconce"></div></div>').id='bay-'+i
+       plane('wash',206,274,s*(hallHalf-22),163,z,0,90)
+       carry(plane('shadow',150,150,s*(hallHalf-6),-6,z,r))
+     }
      beam(i,s*(hallHalf-51),z,true)
      sleeve(i,154,s*(hallHalf-17),-8,z,r,carry)
-     plane('plaque',295,59,s*(hallHalf-8),114,z,r,0,a.title+'<small>'+a.year+'</small>')
+     if(!mobile)plane('plaque',295,59,s*(hallHalf-8),114,z,r,0,a.title+'<small>'+a.year+'</small>')
    }
  }
 }
@@ -134,6 +138,13 @@ function stand(i,cx,cz,angle,size){
  locations[i]={x,z,yaw:-a}
  const carry=floatingSet(i)
  beam(i,cx,cz,false)
+ if(mobile){
+   for(const side of [1,-1]){
+     const [fx,fz]=project(0,side*4.2)
+     sleeve(i,size,fx,-7,fz,angle+(side>0?0:180),carry)
+   }
+   return
+ }
  part('foot',w*2,205,0,163,0,0,90)
  part('marble speckle',w,d,0,top,0,0,90)
  part('plinth-light',size*.89,6,0,top-1,0,0,90)
@@ -150,6 +161,7 @@ function stand(i,cx,cz,angle,size){
  }
 }
 function salon(){
+ if(mobile){standLayout.forEach(v=>stand(...v));return}
  shell(salonHalf,threshold,galleryStart,-330,'salon')
  portal(galleryStart,salonHalf,-330,false)
  for(const s of [-1,1]){
@@ -167,7 +179,7 @@ function salon(){
 }
 function room(){
  buildDoors()
- foyer()
+ if(!mobile)foyer()
  corridor()
  salon()
 }

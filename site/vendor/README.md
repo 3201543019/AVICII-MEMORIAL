@@ -1,0 +1,1 @@
+These offline Three.js r180 modules are from three@0.180.0, under the included MIT license. The two examples import the local ES module; the reflector uses an RGBA8 render target for mobile compatibility rather than half float. No CDN, remote import maps or npm install are needed to serve site/.
